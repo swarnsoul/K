@@ -1,5 +1,5 @@
 // Web Audio API Synthesizer for Hero Build Animation
-// Generates subtle, synthesized procedural audio effects with zero external audio assets.
+// Procedural audio effects with zero external audio assets.
 
 export class HeroAudioSynthesizer {
   private ctx: AudioContext | null = null;
@@ -7,10 +7,17 @@ export class HeroAudioSynthesizer {
   private isMuted: boolean = false;
   private shimmerOscs: OscillatorNode[] = [];
   private shimmerGain: GainNode | null = null;
-  private hasUnlocked: boolean = false;
+  private gestureCleanup: (() => void) | null = null;
 
   constructor() {
-    // Lazy initialization handled on demand
+    // Check saved user preference in localStorage
+    if (typeof window !== "undefined") {
+      try {
+        this.isMuted = localStorage.getItem("hero_audio_muted") === "true";
+      } catch {
+        this.isMuted = false;
+      }
+    }
   }
 
   public init() {
@@ -20,50 +27,94 @@ export class HeroAudioSynthesizer {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
+      if (!AudioCtx) {
+        console.warn("[HeroAudio] Web Audio API not supported in this browser.");
+        return;
+      }
 
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      // Low, balanced master volume
-      this.masterGain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+
+      const initialVolume = this.isMuted ? 0 : 0.25;
+      this.masterGain.gain.setValueAtTime(initialVolume, this.ctx.currentTime);
       this.masterGain.connect(this.ctx.destination);
 
-      // Check if unlocked or attach gesture listeners
-      if (this.ctx.state === "running") {
-        this.hasUnlocked = true;
-      } else {
-        const unlock = () => {
-          if (this.ctx && this.ctx.state === "suspended") {
-            this.ctx
-              .resume()
-              .then(() => {
-                this.hasUnlocked = true;
-              })
-              .catch(() => {});
-          }
-          window.removeEventListener("click", unlock);
-          window.removeEventListener("keydown", unlock);
-          window.removeEventListener("touchstart", unlock);
-        };
+      console.log("[HeroAudio] AudioContext initialized, state:", this.ctx.state, "isMuted:", this.isMuted);
 
-        window.addEventListener("click", unlock, { passive: true, once: true });
-        window.addEventListener("keydown", unlock, { passive: true, once: true });
-        window.addEventListener("touchstart", unlock, { passive: true, once: true });
-      }
-    } catch {
-      // AudioContext unavailable or blocked
+      // Attempt immediate resume at start of intro
+      this.resume();
+
+      // Listen on every user gesture to unlock immediately
+      const handleGesture = () => {
+        this.resume();
+      };
+
+      const events = ["pointerdown", "mousedown", "touchstart", "keydown", "click"];
+      events.forEach((ev) => window.addEventListener(ev, handleGesture, { passive: true }));
+
+      this.gestureCleanup = () => {
+        events.forEach((ev) => window.removeEventListener(ev, handleGesture));
+      };
+    } catch (err) {
+      console.warn("[HeroAudio] Initialization error:", err);
       this.ctx = null;
     }
   }
 
+  public resume() {
+    if (!this.ctx) return;
+    if (this.ctx.state === "suspended") {
+      this.ctx
+        .resume()
+        .then(() => {
+          console.log("[HeroAudio] AudioContext resumed successfully, state:", this.ctx?.state);
+        })
+        .catch((err) => {
+          console.warn("[HeroAudio] AudioContext resume failed:", err);
+        });
+    }
+  }
+
+  public getIsMuted(): boolean {
+    return this.isMuted;
+  }
+
+  public toggleMute(): boolean {
+    this.isMuted = !this.isMuted;
+    try {
+      localStorage.setItem("hero_audio_muted", this.isMuted ? "true" : "false");
+    } catch {
+      // ignore
+    }
+
+    if (this.masterGain && this.ctx) {
+      const now = this.ctx.currentTime;
+      const target = this.isMuted ? 0 : 0.25;
+      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+      this.masterGain.gain.linearRampToValueAtTime(target, now + 0.05);
+    }
+
+    if (!this.isMuted) {
+      this.resume();
+    }
+
+    console.log("[HeroAudio] Mute toggled. isMuted:", this.isMuted, "ctxState:", this.ctx?.state);
+    return this.isMuted;
+  }
+
   private isReady(): boolean {
-    return !!(this.ctx && this.ctx.state === "running" && this.masterGain && !this.isMuted);
+    if (!this.ctx || !this.masterGain || this.isMuted) return false;
+    if (this.ctx.state === "suspended") {
+      this.resume();
+    }
+    return true;
   }
 
   // 1. Cursors arriving: soft rising whoosh
   public playCursorsArriving() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: cursors arriving (state:", this.ctx.state, ")");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -97,6 +148,7 @@ export class HeroAudioSynthesizer {
   public playBoxMouseDown() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: mouse-down click");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -122,6 +174,7 @@ export class HeroAudioSynthesizer {
   public playBoxMouseUp() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: mouse-release click");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -191,6 +244,7 @@ export class HeroAudioSynthesizer {
   public playColorPop() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: color pop");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -217,6 +271,7 @@ export class HeroAudioSynthesizer {
   public playImageDrop() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: image drop thud + shimmer");
       const now = this.ctx.currentTime;
 
       // Soft thud
@@ -259,6 +314,7 @@ export class HeroAudioSynthesizer {
   public playDuplicateSwish() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: duplicate alt-drag swish");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -291,6 +347,7 @@ export class HeroAudioSynthesizer {
   public playClack() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: placed clack");
       const now = this.ctx.currentTime;
 
       // Two rapid micro-clicks 11ms apart
@@ -321,6 +378,7 @@ export class HeroAudioSynthesizer {
   public playAirySwoosh() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: airy swoosh (outlines fading)");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -353,6 +411,7 @@ export class HeroAudioSynthesizer {
   public playFlockSwell() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: flock whoosh swell");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -386,6 +445,7 @@ export class HeroAudioSynthesizer {
   public startFlockShimmer() {
     if (!this.isReady() || !this.ctx || !this.masterGain || this.shimmerGain) return;
     try {
+      console.log("[HeroAudio] Sound: flock shimmer start");
       const now = this.ctx.currentTime;
       const shimmerGain = this.ctx.createGain();
       shimmerGain.gain.setValueAtTime(0.0001, now);
@@ -399,7 +459,6 @@ export class HeroAudioSynthesizer {
         const osc = this.ctx.createOscillator();
         osc.type = "sine";
         osc.frequency.setValueAtTime(f, now);
-        // Micro detune for gentle chorus shimmer
         osc.detune.setValueAtTime((i - 1) * 8, now);
         osc.connect(shimmerGain);
         osc.start(now);
@@ -414,6 +473,7 @@ export class HeroAudioSynthesizer {
   public stopFlockShimmer() {
     if (!this.ctx || !this.shimmerGain) return;
     try {
+      console.log("[HeroAudio] Sound: flock shimmer stop");
       const now = this.ctx.currentTime;
       this.shimmerGain.gain.setValueAtTime(this.shimmerGain.gain.value, now);
       this.shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
@@ -437,6 +497,7 @@ export class HeroAudioSynthesizer {
   public playExitPop() {
     if (!this.isReady() || !this.ctx || !this.masterGain) return;
     try {
+      console.log("[HeroAudio] Sound: exit pop");
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -460,7 +521,6 @@ export class HeroAudioSynthesizer {
 
   // Stop all sound with a quick fade when intro is skipped or ends
   public stop() {
-    this.isMuted = true;
     this.stopFlockShimmer();
 
     if (this.masterGain && this.ctx) {
@@ -476,6 +536,11 @@ export class HeroAudioSynthesizer {
       } catch {
         // ignore
       }
+    }
+
+    if (this.gestureCleanup) {
+      this.gestureCleanup();
+      this.gestureCleanup = null;
     }
   }
 }

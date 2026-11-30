@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { onSplashDone, markHeroBuildDone } from "@/lib/splashSignal";
+import { onSplashDone, markHeroBuildDone, resetHeroBuildSignal } from "@/lib/splashSignal";
 import { HeroAudioSynthesizer } from "@/lib/heroAudio";
 
 // Brand Palette
@@ -38,41 +38,6 @@ function quadraticBezier(
     x: oneMinusT * oneMinusT * p0.x + 2 * oneMinusT * p * p1.x + p * p * p2.x,
     y: oneMinusT * oneMinusT * p0.y + 2 * oneMinusT * p * p1.y + p * p * p2.y,
   };
-}
-
-// Catmull-Rom spline interpolation for smooth curved flight paths
-function catmullRom(
-  p0: { x: number; y: number },
-  p1: { x: number; y: number },
-  p2: { x: number; y: number },
-  p3: { x: number; y: number },
-  t: number
-) {
-  const t2 = t * t;
-  const t3 = t2 * t;
-  return {
-    x:
-      0.5 *
-      (2 * p1.x +
-        (-p0.x + p2.x) * t +
-        (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
-        (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-    y:
-      0.5 *
-      (2 * p1.y +
-        (-p0.y + p2.y) * t +
-        (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
-        (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
-  };
-}
-
-function evalSpline(pts: { x: number; y: number }[], u: number) {
-  const numSegments = pts.length - 3;
-  const clampedU = Math.max(0, Math.min(0.9999, u));
-  const scaled = clampedU * numSegments;
-  const seg = Math.floor(scaled);
-  const localT = scaled - seg;
-  return catmullRom(pts[seg], pts[seg + 1], pts[seg + 2], pts[seg + 3], localT);
 }
 
 function getIndiaTime(): string {
@@ -132,7 +97,7 @@ function getDragState(
   };
 }
 
-// Typing calculator
+// Typing calculator (~30 chars/second)
 function getTypingProgress(t: number, tStart: number, tDuration: number, fullText: string) {
   if (t < tStart) return { count: 0, text: "", isTyping: false, isDone: false };
   const rawP = Math.min(1, Math.max(0, (t - tStart) / tDuration));
@@ -143,13 +108,6 @@ function getTypingProgress(t: number, tStart: number, tDuration: number, fullTex
     isTyping: rawP > 0 && rawP < 1,
     isDone: rawP >= 1,
   };
-}
-
-interface CursorTrailPoint {
-  x: number;
-  y: number;
-  opacity: number;
-  size: number;
 }
 
 interface CursorViewProps {
@@ -163,19 +121,19 @@ interface CursorViewProps {
   opacity?: number;
   tagScale?: number;
   rotation?: number;
-  trail?: CursorTrailPoint[];
 }
 
 export default function HeroBuildIntro() {
   const [active, setActive] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
   const [elapsed, setElapsed] = useState(0);
+  const [isMuted, setIsMuted] = useState(false);
 
   const isFinishedRef = useRef(false);
   const rafIdRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
 
-  // Audio synthesizer
+  // Audio synthesizer reference
   const audioRef = useRef<HeroAudioSynthesizer | null>(null);
   const firedEventsRef = useRef<Set<string>>(new Set());
   const prevCharCountsRef = useRef<Record<string, number>>({});
@@ -189,14 +147,8 @@ export default function HeroBuildIntro() {
       rafIdRef.current = null;
     }
 
-    // Stop all synthesized sounds cleanly
+    // Stop synthesized sounds with a clean quick fade
     audioRef.current?.stop();
-
-    try {
-      sessionStorage.setItem("hero_build_played", "true");
-    } catch {
-      // ignore
-    }
 
     if (typeof document !== "undefined") {
       document.documentElement.removeAttribute("data-hero-building");
@@ -208,6 +160,16 @@ export default function HeroBuildIntro() {
     setActive(false);
   }, []);
 
+  // Speaker toggle handler
+  const handleToggleMute = useCallback(() => {
+    if (audioRef.current) {
+      const newMuted = audioRef.current.toggleMute();
+      setIsMuted(newMuted);
+    } else {
+      setIsMuted((prev) => !prev);
+    }
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -217,21 +179,14 @@ export default function HeroBuildIntro() {
       return;
     }
 
-    const search = window.location.search;
-    const forceIntro = search.includes("intro=1");
-
-    let hasPlayed = false;
-    try {
-      hasPlayed = !!sessionStorage.getItem("hero_build_played");
-    } catch {
-      // ignore
-    }
+    // Reset signal so hero intro plays on every refresh / home navigation
+    resetHeroBuildSignal();
 
     const prefersReducedMotion =
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if ((hasPlayed && !forceIntro) || prefersReducedMotion) {
+    if (prefersReducedMotion) {
       finish();
       return;
     }
@@ -245,19 +200,25 @@ export default function HeroBuildIntro() {
     let isCancelled = false;
 
     async function startIntroSequence() {
+      // If splash screen is not shown (session already visited), onSplashDone resolves immediately!
       await onSplashDone();
       if (isCancelled || isFinishedRef.current) return;
 
-      // Initialize Web Audio API synthesizer only after splash is completed
+      // Create Web Audio synthesizer at start of intro and attempt immediate resume
       const synth = new HeroAudioSynthesizer();
       synth.init();
       audioRef.current = synth;
+      setIsMuted(synth.getIsMuted());
 
       document.documentElement.setAttribute("data-hero-building", "true");
       document.documentElement.classList.add("hero-building");
       setActive(true);
 
-      const handleSkip = () => {
+      const handleSkip = (e: Event) => {
+        const target = e.target as HTMLElement | null;
+        if (target && target.closest("#hero-speaker-btn")) {
+          return;
+        }
         finish();
       };
 
@@ -275,7 +236,7 @@ export default function HeroBuildIntro() {
 
       const safetyTimer = setTimeout(() => {
         finish();
-      }, 17000);
+      }, 15000);
 
       startTimeRef.current = performance.now();
 
@@ -289,39 +250,39 @@ export default function HeroBuildIntro() {
         if (isFinishedRef.current) return;
         const currentSec = (now - (startTimeRef.current || now)) / 1000;
         setElapsed(currentSec);
+
         if (typeof window !== "undefined") {
           (window as unknown as { __heroElapsed?: number }).__heroElapsed = currentSec;
         }
 
-        // 1. Synchronize Web Audio Events (zero separate timers)
         const currentIsDesktop = window.innerWidth >= 1280;
 
-        // Character typing tick sounds
+        // 1. Character typing sound synchronization (~30 chars/second)
         const typingFields = currentIsDesktop
           ? [
-              { key: "nav1", text: "Work", tStart: 1.6, tDur: 0.25 },
-              { key: "nav2", text: "Resume", tStart: 1.9, tDur: 0.25 },
-              { key: "nav3", text: "About", tStart: 2.2, tDur: 0.25 },
-              { key: "nav4", text: "Contact", tStart: 2.5, tDur: 0.25 },
-              { key: "stamp1", text: "India", tStart: 3.0, tDur: 0.4 },
-              { key: "stampTime", text: liveIndiaTime, tStart: 3.4, tDur: 0.4 },
-              { key: "head1", text: "Hey,", tStart: 3.5, tDur: 0.6 },
-              { key: "head2", text: "I'm Kanak!", tStart: 4.2, tDur: 0.9 },
-              { key: "prod", text: "Product Designer", tStart: 3.6, tDur: 1.1 },
-              { key: "stampCity", text: "Jaipur, Rajasthan", tStart: 4.8, tDur: 0.6 },
-              { key: "uiux", text: "UI/UX Designer", tStart: 4.9, tDur: 1.0 },
-              { key: "tagline", text: taglineFull, tStart: 6.2, tDur: 2.6 },
+              { key: "nav1", text: "Work", tStart: 1.0, tDur: 0.15 },
+              { key: "nav2", text: "Resume", tStart: 1.2, tDur: 0.2 },
+              { key: "nav3", text: "About", tStart: 1.42, tDur: 0.17 },
+              { key: "nav4", text: "Contact", tStart: 1.62, tDur: 0.22 },
+              { key: "head1", text: "Hey,", tStart: 1.0, tDur: 0.18 },
+              { key: "head2", text: "I'm Kanak!", tStart: 1.3, tDur: 0.35 },
+              { key: "stamp1", text: "India", tStart: 1.2, tDur: 0.18 },
+              { key: "stampTime", text: liveIndiaTime, tStart: 1.4, tDur: 0.25 },
+              { key: "prod", text: "Product Designer", tStart: 1.4, tDur: 0.55 },
+              { key: "stampCity", text: "Jaipur, Rajasthan", tStart: 2.1, tDur: 0.55 },
+              { key: "uiux", text: "UI/UX Designer", tStart: 2.7, tDur: 0.5 },
+              { key: "tagline", text: taglineFull, tStart: 3.1, tDur: 3.4 },
             ]
           : [
-              { key: "mHead1", text: "Hey,", tStart: 1.6, tDur: 0.6 },
-              { key: "mHead2", text: "I'm Kanak!", tStart: 2.3, tDur: 0.8 },
-              { key: "mProd", text: "Product Designer", tStart: 4.1, tDur: 0.8 },
-              { key: "mUiux", text: "UI/UX Designer", tStart: 4.9, tDur: 0.8 },
-              { key: "mBio", text: bioFullText, tStart: 7.0, tDur: 1.6 },
+              { key: "mHead1", text: "Hey,", tStart: 1.0, tDur: 0.2 },
+              { key: "mHead2", text: "I'm Kanak!", tStart: 1.3, tDur: 0.35 },
+              { key: "mProd", text: "Product Designer", tStart: 2.1, tDur: 0.55 },
+              { key: "mUiux", text: "UI/UX Designer", tStart: 2.7, tDur: 0.5 },
+              { key: "mBio", text: bioFullText, tStart: 3.2, tDur: 3.4 },
             ];
 
         typingFields.forEach(({ key, text, tStart, tDur }) => {
-          if (currentSec >= tStart && currentSec <= tStart + tDur + 0.15) {
+          if (currentSec >= tStart && currentSec <= tStart + tDur + 0.1) {
             const rawP = Math.min(1, Math.max(0, (currentSec - tStart) / tDur));
             const currentCount = Math.floor(rawP * text.length);
             const prevCount = prevCharCountsRef.current[key] || 0;
@@ -335,52 +296,51 @@ export default function HeroBuildIntro() {
           }
         });
 
-        // Discrete synthesized sound milestones
+        // 2. Discrete animation audio milestones
         const timelineAudioEvents: { id: string; time: number; fn: () => void }[] = currentIsDesktop
           ? [
-              { id: "arrive", time: 0.1, fn: () => audioRef.current?.playCursorsArriving() },
-              { id: "nav_down", time: 0.5, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "portrait_down", time: 0.7, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "nav_up", time: 1.5, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playClack(); } },
-              { id: "stamp_down", time: 1.8, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "portrait_up", time: 2.0, fn: () => audioRef.current?.playBoxMouseUp() },
-              { id: "rail_down", time: 2.0, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "product_down", time: 2.4, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "stamp_up", time: 2.8, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
-              { id: "rail_up", time: 2.8, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playClack(); } },
-              { id: "linkedin_drop", time: 3.0, fn: () => audioRef.current?.playClack() },
-              { id: "product_up", time: 3.4, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
-              { id: "dup_swish", time: 3.8, fn: () => { audioRef.current?.playDuplicateSwish(); audioRef.current?.playBoxMouseDown(); } },
-              { id: "hawamahal_drop", time: 4.4, fn: () => audioRef.current?.playClack() },
-              { id: "dup_up", time: 4.6, fn: () => audioRef.current?.playBoxMouseUp() },
-              { id: "uiux_pop", time: 4.7, fn: () => audioRef.current?.playColorPop() },
-              { id: "behance_drop", time: 4.9, fn: () => audioRef.current?.playClack() },
-              { id: "tagline_down", time: 5.3, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "tagline_up", time: 6.1, fn: () => audioRef.current?.playBoxMouseUp() },
-              { id: "portrait_img_drop", time: 6.6, fn: () => audioRef.current?.playImageDrop() },
-              { id: "pen_drop", time: 7.0, fn: () => audioRef.current?.playClack() },
-              { id: "outlines_fade", time: 8.8, fn: () => audioRef.current?.playAirySwoosh() },
-              { id: "flock_swell", time: 9.6, fn: () => { audioRef.current?.playFlockSwell(); audioRef.current?.startFlockShimmer(); } },
-              { id: "flock_stop_shimmer", time: 12.2, fn: () => audioRef.current?.stopFlockShimmer() },
-              { id: "flock_exit_pop", time: 12.6, fn: () => audioRef.current?.playExitPop() },
+              { id: "arrive", time: 0.05, fn: () => audioRef.current?.playCursorsArriving() },
+              { id: "nav_down", time: 0.25, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "portrait_down", time: 0.3, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "stamp_down", time: 0.4, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "rail_down", time: 0.5, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "product_down", time: 0.6, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "nav_up", time: 1.0, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playClack(); } },
+              { id: "stamp_up", time: 1.1, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
+              { id: "rail_up", time: 1.1, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playClack(); } },
+              { id: "linkedin_drop", time: 1.3, fn: () => audioRef.current?.playClack() },
+              { id: "portrait_up", time: 1.3, fn: () => audioRef.current?.playBoxMouseUp() },
+              { id: "product_up", time: 1.3, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
+              { id: "dup_swish", time: 1.5, fn: () => { audioRef.current?.playDuplicateSwish(); audioRef.current?.playBoxMouseDown(); } },
+              { id: "hawamahal_drop", time: 1.9, fn: () => audioRef.current?.playClack() },
+              { id: "uiux_down", time: 2.0, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "dup_up", time: 2.1, fn: () => audioRef.current?.playBoxMouseUp() },
+              { id: "behance_drop", time: 2.3, fn: () => audioRef.current?.playClack() },
+              { id: "tagline_down", time: 2.5, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "uiux_up", time: 2.6, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
+              { id: "tagline_up", time: 3.1, fn: () => audioRef.current?.playBoxMouseUp() },
+              { id: "portrait_img_drop", time: 3.5, fn: () => audioRef.current?.playImageDrop() },
+              { id: "pen_drop", time: 3.5, fn: () => audioRef.current?.playClack() },
+              { id: "outlines_fade", time: 7.0, fn: () => audioRef.current?.playAirySwoosh() },
+              { id: "flock_swell", time: 7.6, fn: () => { audioRef.current?.playFlockSwell(); audioRef.current?.startFlockShimmer(); } },
+              { id: "flock_exit_pop", time: 10.6, fn: () => audioRef.current?.playExitPop() },
             ]
           : [
-              { id: "m_arrive", time: 0.1, fn: () => audioRef.current?.playCursorsArriving() },
-              { id: "m_nav_down", time: 0.5, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "m_nav_up", time: 1.5, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playClack(); } },
-              { id: "m_prod_down", time: 3.0, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "m_prod_up", time: 4.0, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
-              { id: "m_uiux_down", time: 3.8, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "m_uiux_up", time: 4.8, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
-              { id: "m_portrait_down", time: 4.6, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "m_portrait_up", time: 5.8, fn: () => audioRef.current?.playBoxMouseUp() },
-              { id: "m_portrait_drop", time: 6.4, fn: () => audioRef.current?.playImageDrop() },
-              { id: "m_bio_down", time: 6.2, fn: () => audioRef.current?.playBoxMouseDown() },
-              { id: "m_bio_up", time: 7.0, fn: () => audioRef.current?.playBoxMouseUp() },
-              { id: "m_outlines_fade", time: 8.8, fn: () => audioRef.current?.playAirySwoosh() },
-              { id: "m_flock_swell", time: 9.6, fn: () => { audioRef.current?.playFlockSwell(); audioRef.current?.startFlockShimmer(); } },
-              { id: "m_flock_stop_shimmer", time: 12.2, fn: () => audioRef.current?.stopFlockShimmer() },
-              { id: "m_flock_exit_pop", time: 12.6, fn: () => audioRef.current?.playExitPop() },
+              { id: "m_arrive", time: 0.05, fn: () => audioRef.current?.playCursorsArriving() },
+              { id: "m_nav_down", time: 0.25, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "m_portrait_down", time: 0.3, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "m_nav_up", time: 1.0, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playClack(); } },
+              { id: "m_portrait_up", time: 1.3, fn: () => audioRef.current?.playBoxMouseUp() },
+              { id: "m_prod_down", time: 1.4, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "m_prod_up", time: 2.0, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
+              { id: "m_uiux_down", time: 2.0, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "m_uiux_up", time: 2.6, fn: () => { audioRef.current?.playBoxMouseUp(); audioRef.current?.playColorPop(); } },
+              { id: "m_bio_down", time: 2.5, fn: () => audioRef.current?.playBoxMouseDown() },
+              { id: "m_bio_up", time: 3.1, fn: () => audioRef.current?.playBoxMouseUp() },
+              { id: "m_portrait_drop", time: 3.5, fn: () => audioRef.current?.playImageDrop() },
+              { id: "m_outlines_fade", time: 7.0, fn: () => audioRef.current?.playAirySwoosh() },
+              { id: "m_flock_swell", time: 7.6, fn: () => { audioRef.current?.playFlockSwell(); audioRef.current?.startFlockShimmer(); } },
+              { id: "m_flock_exit_pop", time: 10.6, fn: () => audioRef.current?.playExitPop() },
             ];
 
         timelineAudioEvents.forEach(({ id, time, fn }) => {
@@ -390,9 +350,9 @@ export default function HeroBuildIntro() {
           }
         });
 
-        // At 9.6s: all elements complete & outlines faded -> activate real DOM hero
+        // At 7.6s: all elements complete & outlines faded -> activate real DOM hero
         if (
-          currentSec >= 9.6 &&
+          currentSec >= 7.6 &&
           !document.documentElement.classList.contains("hero-build-done")
         ) {
           document.documentElement.removeAttribute("data-hero-building");
@@ -401,8 +361,8 @@ export default function HeroBuildIntro() {
           markHeroBuildDone();
         }
 
-        // At 13.1s: entire flock has smoothly exited the viewport top-left -> complete unmount
-        if (currentSec >= 13.1) {
+        // At 11.0s: entire flock has smoothly exited top-left -> complete unmount
+        if (currentSec >= 11.0) {
           finish();
           return;
         }
@@ -441,17 +401,51 @@ export default function HeroBuildIntro() {
   if (!active) return null;
 
   return (
-    <div
-      id="hero-build-overlay"
-      className="fixed inset-0 pointer-events-none z-40 overflow-hidden select-none"
-      aria-hidden="true"
-    >
-      {isDesktop ? (
-        <DesktopBuildScene elapsed={elapsed} />
-      ) : (
-        <MobileBuildScene elapsed={elapsed} />
-      )}
-    </div>
+    <>
+      <div
+        id="hero-build-overlay"
+        className="fixed inset-0 pointer-events-none z-40 overflow-hidden select-none"
+        aria-hidden="true"
+      >
+        {isDesktop ? (
+          <DesktopBuildScene elapsed={elapsed} />
+        ) : (
+          <MobileBuildScene elapsed={elapsed} />
+        )}
+      </div>
+
+      {/* Unobtrusive Speaker Toggle Button (Bottom-Left Corner) */}
+      <button
+        id="hero-speaker-btn"
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleToggleMute();
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        aria-label={isMuted ? "Unmute Intro Sound" : "Mute Intro Sound"}
+        title={isMuted ? "Unmute Sound" : "Mute Sound"}
+        className="fixed bottom-5 left-5 z-50 pointer-events-auto flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/80 hover:bg-white backdrop-blur-md border border-[#8364fc]/30 hover:border-[#8364fc] shadow-sm text-[11px] font-sans text-neutral-700 transition-all select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#8364fc]/40"
+      >
+        {isMuted ? (
+          <svg className="w-3.5 h-3.5 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        ) : (
+          <svg className="w-3.5 h-3.5 text-[#8364fc]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+        )}
+        <span className="font-medium tracking-tight text-[11px]">
+          {isMuted ? "Sound Off" : "Sound On"}
+        </span>
+      </button>
+    </>
   );
 }
 
@@ -460,84 +454,75 @@ export default function HeroBuildIntro() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function DesktopBuildScene({ elapsed }: { elapsed: number }) {
-  // Outlines fade out cleanly between 8.8s and 9.6s
+  // Outlines fade out cleanly between 7.0s and 7.6s
   const outlineOpacity =
-    elapsed >= 8.8 ? Math.max(0, 1 - (elapsed - 8.8) / 0.8) : 1;
+    elapsed >= 7.0 ? Math.max(0, 1 - (elapsed - 7.0) / 0.6) : 1;
 
-  // 1. NAV BAR DRAG (Kanak: 0.5s -> 1.5s)
-  // Exact layout: x: 176, y: 31, w: 1088, h: 58, rounded-[20px] directly from start
-  const navDrag = getDragState(elapsed, 0.5, 1.0, 176, 31, 1264, 89);
-  const showLogo = elapsed >= 1.6;
+  // 1. NAV BAR DRAG (Kanak: 0.25s -> 1.0s)
+  const navDrag = getDragState(elapsed, 0.25, 0.75, 176, 31, 1264, 89);
+  const showLogo = elapsed >= 1.0;
 
-  // Nav links typing (Dev: 1.6s -> 2.8s)
-  const navLink1 = getTypingProgress(elapsed, 1.6, 0.25, "Work");
-  const navLink2 = getTypingProgress(elapsed, 1.9, 0.25, "Resume");
-  const navLink3 = getTypingProgress(elapsed, 2.2, 0.25, "About");
-  const navLink4 = getTypingProgress(elapsed, 2.5, 0.25, "Contact");
+  // Nav links typing (~30 chars/s, 1.0s -> 1.85s)
+  const navLink1 = getTypingProgress(elapsed, 1.0, 0.15, "Work");
+  const navLink2 = getTypingProgress(elapsed, 1.2, 0.2, "Resume");
+  const navLink3 = getTypingProgress(elapsed, 1.42, 0.17, "About");
+  const navLink4 = getTypingProgress(elapsed, 1.62, 0.22, "Contact");
 
-  // 2. PORTRAIT CAPSULE DRAG (Robin: 0.7s -> 2.0s)
-  // Exact layout: x: 496.26, y: 153.00, w: 410, h: 580, rounded-[229.67px] directly from start
-  const portraitDrag = getDragState(elapsed, 0.7, 1.3, 496.26, 153.0, 906.26, 733.0);
-  const showPortraitPlaceholderIcon = elapsed >= 2.0 && elapsed < 6.6;
-  const isPortraitImageDropped = elapsed >= 6.6;
+  // 2. PORTRAIT CAPSULE DRAG (Robin: 0.3s -> 1.3s)
+  const portraitDrag = getDragState(elapsed, 0.3, 1.0, 496.26, 153.0, 906.26, 733.0);
+  const showPortraitPlaceholderIcon = elapsed >= 1.3 && elapsed < 3.5;
+  const isPortraitImageDropped = elapsed >= 3.5;
 
-  // 3. GOLD RAIL & HOOKS (Kai: 2.0s -> 2.8s)
-  // Exact layout: x: 1115, y: 50, w: 129, h: 20, rounded-[20px] directly from start
-  const railDrag = getDragState(elapsed, 2.0, 0.8, 1115, 50, 1244, 70);
-  const showHooks = elapsed >= 2.8;
-  const showLinkedIn = elapsed >= 3.0;
+  // 3. GOLD RAIL & HOOKS (Kai: 0.5s -> 1.1s)
+  const railDrag = getDragState(elapsed, 0.5, 0.6, 1115, 50, 1244, 70);
+  const showHooks = elapsed >= 1.1;
+  const showLinkedIn = elapsed >= 1.3;
 
-  // LinkedIn Duplication to Behance (Kai Alt-drag: 3.8s -> 4.6s)
-  const isDuplicating = elapsed >= 3.8 && elapsed < 4.6;
+  // LinkedIn Duplication to Behance (Kai Alt-drag: 1.5s -> 2.1s)
+  const isDuplicating = elapsed >= 1.5 && elapsed < 2.1;
   const dupProgress = isDuplicating
-    ? easeOutCubic((elapsed - 3.8) / 0.8)
-    : elapsed >= 4.6
+    ? easeOutCubic((elapsed - 1.5) / 0.6)
+    : elapsed >= 2.1
     ? 1
     : 0;
   const dupX = lerp(1129.5, 1189.5, dupProgress);
-  const isSwappingBehance = elapsed >= 4.6 && elapsed < 4.9;
-  const showBehance = elapsed >= 4.9;
+  const isSwappingBehance = elapsed >= 2.1 && elapsed < 2.3;
+  const showBehance = elapsed >= 2.3;
 
-  // 4. INDIA TIME CARD DRAG (Sam: 1.8s -> 2.8s)
-  // Exact layout: x: 262.26, y: 215.00, w: 172, h: 180, rounded-[8px]
-  const stampDrag = getDragState(elapsed, 1.8, 1.0, 262.26, 215.0, 434.26, 395.0);
-  const isStampGreen = elapsed >= 2.8;
+  // 4. INDIA TIME CARD DRAG (Sam: 0.4s -> 1.1s)
+  const stampDrag = getDragState(elapsed, 0.4, 0.7, 262.26, 215.0, 434.26, 395.0);
+  const isStampGreen = elapsed >= 1.1;
   const liveIndiaTime = getIndiaTime();
-  const stampText1 = getTypingProgress(elapsed, 3.0, 0.4, "India");
-  const stampTextTime = getTypingProgress(elapsed, 3.4, 0.4, liveIndiaTime);
-  const showHawaMahal = elapsed >= 4.4;
-  const stampTextCity = getTypingProgress(elapsed, 4.8, 0.6, "Jaipur, Rajasthan");
+  const stampText1 = getTypingProgress(elapsed, 1.2, 0.18, "India");
+  const stampTextTime = getTypingProgress(elapsed, 1.4, 0.25, liveIndiaTime);
+  const showHawaMahal = elapsed >= 1.9;
+  const stampTextCity = getTypingProgress(elapsed, 2.1, 0.55, "Jaipur, Rajasthan");
 
-  // 5. PRODUCT DESIGNER PILL DRAG (Alex: 2.4s -> 3.4s)
-  // Exact layout: x: 949.97, y: 380.00, w: 192.29, h: 63.38, rounded-[7.2px]
-  const productDrag = getDragState(elapsed, 2.4, 1.0, 949.97, 380.0, 1142.26, 443.38);
-  const isProductColor = elapsed >= 3.4;
-  const productText = getTypingProgress(elapsed, 3.6, 1.1, "Product Designer");
+  // 5. PRODUCT DESIGNER PILL DRAG (Alex: 0.6s -> 1.3s)
+  const productDrag = getDragState(elapsed, 0.6, 0.7, 949.97, 380.0, 1142.26, 443.38);
+  const isProductColor = elapsed >= 1.3;
+  const productText = getTypingProgress(elapsed, 1.4, 0.55, "Product Designer");
 
-  // 6. HEADING TYPING (Dev: 3.4s -> 5.2s)
-  // Exact layout: x: 853.26, y: 215.69, w: 265.57
-  const isHeadingActive = elapsed >= 3.4;
-  const headingL1 = getTypingProgress(elapsed, 3.5, 0.6, "Hey,");
-  const headingL2 = getTypingProgress(elapsed, 4.2, 0.9, "I'm Kanak!");
+  // 6. HEADING TYPING (Dev: 1.0s -> 1.7s)
+  const isHeadingActive = elapsed >= 1.0;
+  const headingL1 = getTypingProgress(elapsed, 1.0, 0.18, "Hey,");
+  const headingL2 = getTypingProgress(elapsed, 1.3, 0.35, "I'm Kanak!");
 
-  // 7. UI/UX DESIGNER PILL DRAG (Kanak: 3.8s -> 4.6s)
-  // Exact layout: x: 262.26, y: 554.87, w: 182.47, h: 59.01, rounded-[9.08px]
-  const uiuxDrag = getDragState(elapsed, 3.8, 0.8, 262.26, 554.87, 444.73, 613.88);
-  const isUiuxColor = elapsed >= 4.7;
-  const uiuxText = getTypingProgress(elapsed, 4.9, 1.0, "UI/UX Designer");
+  // 7. UI/UX DESIGNER PILL DRAG (Kanak: 2.0s -> 2.6s)
+  const uiuxDrag = getDragState(elapsed, 2.0, 0.6, 262.26, 554.87, 444.73, 613.88);
+  const isUiuxColor = elapsed >= 2.6;
+  const uiuxText = getTypingProgress(elapsed, 2.7, 0.5, "UI/UX Designer");
 
-  // 8. TAGLINE BOX DRAG & TYPING (Dev: 5.3s -> 8.8s)
-  // Exact layout: x: 933.26, y: 521.00, w: 280.48, h: 122.38, rounded-[8px]
-  const taglineDrag = getDragState(elapsed, 5.3, 0.8, 933.26, 521.0, 1213.74, 643.38);
+  // 8. TAGLINE BOX DRAG & TYPING (Dev: starts by 2.5s, types 3.1s -> 6.5s)
+  const taglineDrag = getDragState(elapsed, 2.5, 0.6, 933.26, 521.0, 1213.74, 643.38);
   const taglineFull =
     "I design experiences that live at the edge of instinct and intention where every detail has a purpose.";
-  const taglineText = getTypingProgress(elapsed, 6.2, 2.6, taglineFull);
+  const taglineText = getTypingProgress(elapsed, 3.1, 3.4, taglineFull);
 
-  // 9. PEN TOOL (Sam: 7.0s)
-  // Exact layout: x: 392.26, y: 350.00, w: 104.09, h: 104.09, rotate-[-32.09deg]
-  const showPenTool = elapsed >= 7.0;
+  // 9. PEN TOOL (Sam: drops by 3.5s)
+  const showPenTool = elapsed >= 3.5;
 
-  // 10. CURSORS CHOREOGRAPHY (Build -> Name Chip Shrink -> Flock Trajectory -> Top-Left Exit)
+  // 10. CURSORS CHOREOGRAPHY (Dense Build -> 18 Tumbling Arrows Clustering & Hopping)
   const cursors = getDesktopCollaboratorCursors(elapsed, {
     navDrag,
     portraitDrag,
@@ -569,11 +554,11 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
                 height: navDrag.h,
                 borderRadius: "20px",
                 backgroundColor:
-                  elapsed >= 1.5
+                  elapsed >= 1.0
                     ? "rgba(255, 255, 255, 0.95)"
                     : "rgba(236, 232, 250, 0.25)",
                 boxShadow:
-                  elapsed >= 1.5
+                  elapsed >= 1.0
                     ? "0px 4px 5px rgba(0, 0, 0, 0.25)"
                     : "none",
               }}
@@ -599,7 +584,7 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
               )}
 
               {/* Nav Links */}
-              {elapsed >= 1.5 && (
+              {elapsed >= 1.0 && (
                 <div className="absolute left-[394.5px] top-[19px] w-[235px] h-[20px] flex items-center justify-between font-['Almarena_Neue',sans-serif] text-[15px] leading-[20px] text-black">
                   <span className="relative">
                     {navLink1.text}
@@ -652,7 +637,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
               )}
               <CornerHandles />
 
-              {/* Placeholder image icon */}
               {showPortraitPlaceholderIcon && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-[#8364fc]/70 gap-2">
                   <svg
@@ -672,7 +656,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
                 </div>
               )}
 
-              {/* Real Image Dropped In */}
               {isPortraitImageDropped && (
                 <img
                   src="/assets/des-ida-gner2.png"
@@ -704,7 +687,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
                 />
               )}
 
-              {/* Both hooks (Polygon 1 & 2) */}
               {showHooks && (
                 <div className="absolute left-[1.5px] top-[2px] w-[126px] h-[16px] pointer-events-none">
                   <img
@@ -717,14 +699,13 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
             </div>
           )}
 
-          {/* Hook 1: String 1 */}
+          {/* Hook 1: String 1 & LinkedIn */}
           {showLinkedIn && (
             <div
               className="absolute left-[1149px] top-[63px] w-px h-[34px] bg-[#3d2b0e] rounded-[20px]"
             />
           )}
 
-          {/* Hook 1: LinkedIn Icon */}
           {showLinkedIn && (
             <div
               className="absolute left-[1129.5px] top-[97px] w-[40px] h-[40px] rounded-[10px] shadow-[0px_4px_8px_rgba(0,0,0,0.18)] overflow-hidden animate-drop-bounce"
@@ -737,7 +718,7 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
             </div>
           )}
 
-          {/* Distance Indicator (20px gap) */}
+          {/* Duplication Distance Guide */}
           {isDuplicating && (
             <div
               className="absolute left-[1169.5px] top-[80px] w-[20px] flex items-center pointer-events-none z-30"
@@ -751,7 +732,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
             </div>
           )}
 
-          {/* Duplicating copy moving toward Hook 2 */}
           {isDuplicating && (
             <div
               className="absolute top-[97px] w-[40px] h-[40px] rounded-[10px] shadow-md border border-[#8364fc] overflow-hidden z-20"
@@ -765,14 +745,13 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
             </div>
           )}
 
-          {/* Hook 2: String 2 */}
+          {/* Hook 2: String 2 & Behance */}
           {(isSwappingBehance || showBehance) && (
             <div
               className="absolute left-[1209px] top-[65px] w-px h-[32px] bg-[#3d2b0e] rounded-[20px]"
             />
           )}
 
-          {/* Hook 2: Swap Step to Behance */}
           {isSwappingBehance && (
             <div
               className="absolute left-[1189.5px] top-[97px] w-[40px] h-[40px] rounded-[10px] shadow-md overflow-hidden animate-pulse"
@@ -785,7 +764,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
             </div>
           )}
 
-          {/* Hook 2: Final Behance Icon */}
           {showBehance && (
             <div
               className="absolute left-[1189.5px] top-[97px] w-[40px] h-[40px] rounded-[10px] shadow-[0px_4px_8px_rgba(0,0,0,0.18)] overflow-hidden animate-drop-bounce"
@@ -822,7 +800,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
               )}
               <CornerHandles />
 
-              {/* Scalloped Union Background */}
               {isStampGreen && (
                 <img
                   src="/assets/union.svg"
@@ -831,7 +808,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
                 />
               )}
 
-              {/* Top text: India / Live India Time */}
               {isStampGreen && (
                 <div className="absolute top-[18px] left-[18px] right-[18px] flex justify-between font-['Architects_Daughter'] text-[15px] leading-[18.16px] text-black">
                   <span>
@@ -849,7 +825,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
                 </div>
               )}
 
-              {/* Hawa Mahal Illustration */}
               {showHawaMahal && (
                 <div className="absolute left-[35.5px] top-[39px] w-[101px] h-[101px]">
                   <img
@@ -860,7 +835,6 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
                 </div>
               )}
 
-              {/* Bottom text: Jaipur, Rajasthan */}
               {isStampGreen && (
                 <div className="absolute bottom-[15px] left-0 right-0 text-center font-['Architects_Daughter'] text-[15px] leading-[18.16px] text-black">
                   {stampTextCity.text}
@@ -1043,7 +1017,7 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
           )}
         </div>
 
-        {/* ─── 10. COLLABORATOR CURSORS & FLOCK ─── */}
+        {/* ─── 10. COLLABORATOR CURSORS & TUMBLING FLOCK ─── */}
         {cursors.map((c) => (
           <CollaboratorCursorView key={c.id} {...c} />
         ))}
@@ -1053,39 +1027,10 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DESKTOP CURSOR POSITION & FLOCK CHOREOGRAPHY
+// DESKTOP CURSOR POSITION & FLOCK HOPPING LOGIC
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Desktop flock spline waypoints: right area -> over portrait -> across heading & pills -> top-left exit
-const DESKTOP_FLOCK_WAYPOINTS = [
-  { x: 1240, y: 640 }, // virtual before
-  { x: 1080, y: 540 }, // W0: Gather over right area
-  { x: 940, y: 410 },  // W1: Swoop up-left over right area
-  { x: 680, y: 320 },  // W2: Swoop across the portrait
-  { x: 380, y: 220 },  // W3: Swoop across heading and pills
-  { x: 120, y: 80 },   // W4: Streaming towards top-left
-  { x: -220, y: -180 },// W5: Exiting past viewport top-left
-  { x: -380, y: -300 },// virtual after
-];
-
-// Aerodynamic school-of-fish wedge / flock offsets for 14 cursors
-const DESKTOP_FLOCK_OFFSETS = [
-  { x: 0, y: 0 },       // 0: Kanak (Leader)
-  { x: -24, y: -16 },   // 1: Robin
-  { x: -22, y: 20 },    // 2: Alex
-  { x: -44, y: -10 },   // 3: Sam
-  { x: -42, y: 24 },    // 4: Kai
-  { x: -62, y: -4 },    // 5: Dev
-  { x: -68, y: -26 },   // 6: Member 7
-  { x: -66, y: 30 },    // 7: Member 8
-  { x: -86, y: -14 },   // 8: Member 9
-  { x: -84, y: 16 },    // 9: Member 10
-  { x: -104, y: -28 },  // 10: Member 11
-  { x: -102, y: 26 },   // 11: Member 12
-  { x: -124, y: -8 },   // 12: Member 13
-  { x: -138, y: 10 },   // 13: Member 14
-];
-
+// Palette for 18 arrows
 const DESKTOP_FLOCK_COLORS = [
   PURPLE,
   DARK_PURPLE,
@@ -1101,6 +1046,43 @@ const DESKTOP_FLOCK_COLORS = [
   ACCENT_VIOLET,
   PURPLE,
   PINK,
+  GREEN,
+  GOLD,
+  PURPLE,
+  ACCENT_VIOLET,
+];
+
+// Tumbling spin velocities (deg/sec, alternating directions)
+const TUMBLE_SPEEDS = [
+  320, -280, 410, -350, 260, -420,
+  380, -310, 440, -270, 360, -390,
+  290, -450, 340, -320, 400, -370,
+];
+
+const BASE_ANGLES = [
+  45, 120, 210, 315, 80, 160,
+  240, 30, 190, 280, 110, 230,
+  15, 145, 265, 330, 95, 175,
+];
+
+// 5 Hop Points across the hero
+const HOP_TARGETS = [
+  { x: 1050, y: 480 }, // 0: Initial gather point (8.4s)
+  { x: 680, y: 420 },  // 1: Over Portrait (8.8s)
+  { x: 1040, y: 400 }, // 2: Over Product Designer Pill (9.2s)
+  { x: 1020, y: 560 }, // 3: Over Tagline Card (9.6s)
+  { x: 350, y: 570 },  // 4: Over UI/UX Pill (10.0s)
+  { x: 920, y: 260 },  // 5: Across Heading (10.4s)
+  { x: -180, y: -160 },// 6: Stream exit top-left (11.0s)
+];
+
+// Initial scatter points across the entire hero for t = 7.6s -> 8.0s
+const SCATTER_POINTS = [
+  { x: 180, y: 120 }, { x: 1280, y: 100 }, { x: 650, y: 180 }, { x: 280, y: 400 },
+  { x: 1200, y: 450 }, { x: 520, y: 620 }, { x: 880, y: 680 }, { x: 140, y: 720 },
+  { x: 1340, y: 740 }, { x: 420, y: 260 }, { x: 980, y: 220 }, { x: 740, y: 500 },
+  { x: 310, y: 640 }, { x: 1100, y: 620 }, { x: 220, y: 300 }, { x: 1150, y: 320 },
+  { x: 600, y: 780 }, { x: 800, y: 140 },
 ];
 
 function getDesktopCollaboratorCursors(
@@ -1117,157 +1099,157 @@ function getDesktopCollaboratorCursors(
     isDuplicating: boolean;
   }
 ): CursorViewProps[] {
-  // Name tags shrink away smoothly from 8.8s to 9.4s
-  const tagScale = elapsed < 8.8 ? 1 : Math.max(0, 1 - (elapsed - 8.8) / 0.6);
-  const isPostBuild = elapsed >= 9.4;
+  // Name tags shrink smoothly away between 7.0s and 7.5s
+  const tagScale = elapsed < 7.0 ? 1 : Math.max(0, 1 - (elapsed - 7.0) / 0.5);
+  const isPostBuild = elapsed >= 7.5;
 
   // 1. KANAK (Purple #8364fc)
   let kanak = { x: -60, y: 70, isIBeam: false, actionText: "" };
-  if (elapsed < 0.5) {
+  if (elapsed < 0.25) {
     kanak = {
-      ...quadraticBezier({ x: -60, y: 70 }, { x: 80, y: 30 }, { x: 176, y: 31 }, elapsed / 0.5),
+      ...quadraticBezier({ x: -60, y: 70 }, { x: 80, y: 30 }, { x: 176, y: 31 }, elapsed / 0.25),
       isIBeam: false,
       actionText: "",
     };
-  } else if (elapsed < 1.5 && state.navDrag) {
+  } else if (elapsed < 1.0 && state.navDrag) {
     kanak = { x: state.navDrag.currentX, y: state.navDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 3.8) {
-    const p = (elapsed - 1.5) / (3.8 - 1.5);
+  } else if (elapsed < 1.85) {
+    const p = (elapsed - 1.0) / 0.85;
+    kanak = { x: 394.5 + p * 235, y: 40, isIBeam: !isPostBuild, actionText: "Type" };
+  } else if (elapsed < 2.0) {
+    const p = (elapsed - 1.85) / 0.15;
     kanak = {
-      ...quadraticBezier({ x: 1264, y: 89 }, { x: 600, y: 350 }, { x: 262.26, y: 554.87 }, p),
+      ...quadraticBezier({ x: 629.5, y: 40 }, { x: 450, y: 300 }, { x: 262.26, y: 554.87 }, p),
       isIBeam: false,
       actionText: "",
     };
-  } else if (elapsed < 4.6 && state.uiuxDrag) {
+  } else if (elapsed < 2.6 && state.uiuxDrag) {
     kanak = { x: state.uiuxDrag.currentX, y: state.uiuxDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 5.8) {
+  } else if (elapsed < 3.2) {
     kanak = { x: 353, y: 584, isIBeam: !isPostBuild, actionText: "Type" };
   } else {
-    const p = Math.min(1, (elapsed - 5.8) / (9.4 - 5.8));
-    kanak = { x: 353 + Math.sin(p * 4) * 20, y: 584 + Math.cos(p * 3) * 15, isIBeam: false, actionText: "" };
+    const p = Math.min(1, (elapsed - 3.2) / 3.8);
+    kanak = { x: 353 + Math.sin(p * 5) * 15, y: 584 + Math.cos(p * 4) * 12, isIBeam: false, actionText: "" };
   }
 
   // 2. ROBIN (Dark Purple #4a3f7a)
   let robin = { x: 1500, y: 620, isIBeam: false, actionText: "" };
-  if (elapsed < 0.7) {
+  if (elapsed < 0.3) {
     robin = {
-      ...quadraticBezier({ x: 1500, y: 620 }, { x: 800, y: 300 }, { x: 496.26, y: 153.0 }, elapsed / 0.7),
+      ...quadraticBezier({ x: 1500, y: 620 }, { x: 800, y: 300 }, { x: 496.26, y: 153.0 }, elapsed / 0.3),
       isIBeam: false,
       actionText: "",
     };
-  } else if (elapsed < 2.0 && state.portraitDrag) {
+  } else if (elapsed < 1.3 && state.portraitDrag) {
     robin = { x: state.portraitDrag.currentX, y: state.portraitDrag.currentY, isIBeam: false, actionText: "Drag" };
-  } else if (elapsed < 6.2) {
-    const p = (elapsed - 2.0) / (6.2 - 2.0);
-    robin = { x: 906 + Math.cos(p * 4) * 25, y: 733 - p * 80, isIBeam: false, actionText: "" };
-  } else if (elapsed < 6.8) {
-    const p = (elapsed - 6.2) / (6.8 - 6.2);
+  } else if (elapsed < 3.3) {
+    const p = (elapsed - 1.3) / 2.0;
+    robin = { x: 906 + Math.cos(p * 4) * 20, y: 733 - p * 60, isIBeam: false, actionText: "" };
+  } else if (elapsed < 3.7) {
+    const p = (elapsed - 3.3) / 0.4;
     robin = {
-      ...quadraticBezier({ x: 920, y: 650 }, { x: 820, y: 500 }, { x: 701, y: 443 }, p),
+      ...quadraticBezier({ x: 920, y: 673 }, { x: 820, y: 520 }, { x: 701, y: 443 }, p),
       isIBeam: false,
       actionText: "Drop image",
     };
   } else {
-    const p = Math.min(1, (elapsed - 6.8) / (9.4 - 6.8));
-    robin = { x: 701 + Math.sin(p * 3) * 20, y: 443 + Math.cos(p * 3) * 20, isIBeam: false, actionText: "" };
+    const p = Math.min(1, (elapsed - 3.7) / 3.3);
+    robin = { x: 701 + Math.sin(p * 3) * 15, y: 443 + Math.cos(p * 3) * 15, isIBeam: false, actionText: "" };
   }
 
   // 3. ALEX (Pink #ee3f64)
   let alex = { x: 1500, y: 50, isIBeam: false, actionText: "" };
-  if (elapsed < 2.4) {
+  if (elapsed < 0.6) {
     alex = {
-      ...quadraticBezier({ x: 1500, y: 50 }, { x: 1200, y: 200 }, { x: 949.97, y: 380.0 }, elapsed / 2.4),
+      ...quadraticBezier({ x: 1500, y: 50 }, { x: 1200, y: 200 }, { x: 949.97, y: 380.0 }, elapsed / 0.6),
       isIBeam: false,
       actionText: "",
     };
-  } else if (elapsed < 3.4 && state.productDrag) {
+  } else if (elapsed < 1.3 && state.productDrag) {
     alex = { x: state.productDrag.currentX, y: state.productDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 4.8) {
+  } else if (elapsed < 2.1) {
     alex = { x: 1046, y: 411, isIBeam: !isPostBuild, actionText: "Type" };
   } else {
-    const p = Math.min(1, (elapsed - 4.8) / (9.4 - 4.8));
-    alex = { x: 1046 + Math.cos(p * 4) * 20, y: 411 - p * 35, isIBeam: false, actionText: "" };
+    const p = Math.min(1, (elapsed - 2.1) / 4.9);
+    alex = { x: 1046 + Math.cos(p * 4) * 15, y: 411 - p * 20, isIBeam: false, actionText: "" };
   }
 
   // 4. SAM (Green #1fad4e)
   let sam = { x: -60, y: 480, isIBeam: false, actionText: "" };
-  if (elapsed < 1.8) {
+  if (elapsed < 0.4) {
     sam = {
-      ...quadraticBezier({ x: -60, y: 480 }, { x: 100, y: 300 }, { x: 262.26, y: 215.0 }, elapsed / 1.8),
+      ...quadraticBezier({ x: -60, y: 480 }, { x: 100, y: 300 }, { x: 262.26, y: 215.0 }, elapsed / 0.4),
       isIBeam: false,
       actionText: "",
     };
-  } else if (elapsed < 2.8 && state.stampDrag) {
+  } else if (elapsed < 1.1 && state.stampDrag) {
     sam = { x: state.stampDrag.currentX, y: state.stampDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 3.8) {
+  } else if (elapsed < 1.7) {
     sam = { x: 348, y: 233, isIBeam: !isPostBuild, actionText: "Type" };
-  } else if (elapsed < 4.6) {
+  } else if (elapsed < 2.1) {
     sam = { x: 348, y: 280, isIBeam: false, actionText: "Place" };
-  } else if (elapsed < 5.8) {
+  } else if (elapsed < 2.8) {
     sam = { x: 348, y: 380, isIBeam: !isPostBuild, actionText: "Type" };
-  } else if (elapsed < 7.2) {
-    const p = (elapsed - 5.8) / (7.2 - 5.8);
+  } else if (elapsed < 3.6) {
+    const p = (elapsed - 2.8) / 0.8;
     sam = {
-      ...quadraticBezier({ x: 348, y: 380 }, { x: 360, y: 370 }, { x: 444, y: 402 }, p),
+      ...quadraticBezier({ x: 348, y: 380 }, { x: 370, y: 370 }, { x: 444, y: 402 }, p),
       isIBeam: false,
       actionText: "Drop pen",
     };
   } else {
-    const p = Math.min(1, (elapsed - 7.2) / (9.4 - 7.2));
-    sam = { x: 444 + Math.sin(p * 3) * 15, y: 402 + Math.cos(p * 3) * 15, isIBeam: false, actionText: "" };
+    const p = Math.min(1, (elapsed - 3.6) / 3.4);
+    sam = { x: 444 + Math.sin(p * 4) * 12, y: 402 + Math.cos(p * 4) * 12, isIBeam: false, actionText: "" };
   }
 
   // 5. KAI (Gold #e3bf65)
   let kai = { x: 720, y: -60, isIBeam: false, actionText: "" };
-  if (elapsed < 2.0) {
+  if (elapsed < 0.5) {
     kai = {
-      ...quadraticBezier({ x: 720, y: -60 }, { x: 900, y: 0 }, { x: 1115, y: 50 }, elapsed / 2.0),
+      ...quadraticBezier({ x: 720, y: -60 }, { x: 900, y: 0 }, { x: 1115, y: 50 }, elapsed / 0.5),
       isIBeam: false,
       actionText: "",
     };
-  } else if (elapsed < 2.8 && state.railDrag) {
+  } else if (elapsed < 1.1 && state.railDrag) {
     kai = { x: state.railDrag.currentX, y: state.railDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 3.4) {
+  } else if (elapsed < 1.5) {
     kai = { x: 1149.5, y: 117, isIBeam: false, actionText: "Place" };
-  } else if (elapsed < 4.6) {
+  } else if (elapsed < 2.1) {
     kai = { x: state.dupX + 20, y: 117, isIBeam: false, actionText: "Alt+Drag" };
-  } else if (elapsed < 5.0) {
+  } else if (elapsed < 2.4) {
     kai = { x: 1209.5, y: 117, isIBeam: false, actionText: "Swap" };
   } else {
-    const p = Math.min(1, (elapsed - 5.0) / (9.4 - 5.0));
-    kai = { x: 1220 + Math.cos(p * 3) * 15, y: 117 + Math.sin(p * 3) * 10, isIBeam: false, actionText: "" };
+    const p = Math.min(1, (elapsed - 2.4) / 4.6);
+    kai = { x: 1220 + Math.cos(p * 3) * 12, y: 117 + Math.sin(p * 3) * 10, isIBeam: false, actionText: "" };
   }
 
   // 6. DEV (Accent Violet #9d80fe)
   let dev = { x: 550, y: 920, isIBeam: false, actionText: "" };
-  if (elapsed < 1.6) {
+  if (elapsed < 0.5) {
     dev = {
-      ...quadraticBezier({ x: 550, y: 920 }, { x: 520, y: 300 }, { x: 570.5, y: 50 }, elapsed / 1.6),
+      ...quadraticBezier({ x: 550, y: 920 }, { x: 700, y: 400 }, { x: 853.26, y: 235 }, elapsed / 0.5),
       isIBeam: false,
       actionText: "",
     };
-  } else if (elapsed < 2.8) {
-    const p = (elapsed - 1.6) / (2.8 - 1.6);
-    dev = { x: 570.5 + p * 200, y: 50, isIBeam: !isPostBuild, actionText: "Type" };
-  } else if (elapsed < 3.4) {
-    const p = (elapsed - 2.8) / (3.4 - 2.8);
+  } else if (elapsed < 1.8) {
+    const p = (elapsed - 0.5) / 1.3;
     dev = {
-      ...quadraticBezier({ x: 770.5, y: 50 }, { x: 800, y: 130 }, { x: 853.26, y: 235 }, p),
-      isIBeam: false,
-      actionText: "",
-    };
-  } else if (elapsed < 5.2) {
-    const p = (elapsed - 3.4) / (5.2 - 3.4);
-    dev = {
-      x: p < 0.35 ? 853.26 + p * 130 : 853.26 + (p - 0.35) * 200,
-      y: p < 0.35 ? 235 : 295,
+      x: p < 0.4 ? 853.26 + p * 130 : 853.26 + (p - 0.4) * 200,
+      y: p < 0.4 ? 235 : 295,
       isIBeam: !isPostBuild,
       actionText: "Type",
     };
-  } else if (elapsed < 6.0 && state.taglineDrag) {
+  } else if (elapsed < 2.5) {
+    const p = (elapsed - 1.8) / 0.7;
+    dev = {
+      ...quadraticBezier({ x: 950, y: 295 }, { x: 940, y: 400 }, { x: 933.26, y: 521 }, p),
+      isIBeam: false,
+      actionText: "",
+    };
+  } else if (elapsed < 3.1 && state.taglineDrag) {
     dev = { x: state.taglineDrag.currentX, y: state.taglineDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 8.8) {
-    const p = (elapsed - 6.0) / (8.8 - 6.0);
+  } else if (elapsed < 6.6) {
+    const p = (elapsed - 3.1) / 3.5;
     dev = {
       x: 961 + (p * 220) % 220,
       y: 546 + Math.floor(p * 4) * 20,
@@ -1275,12 +1257,12 @@ function getDesktopCollaboratorCursors(
       actionText: "Type",
     };
   } else {
-    const p = Math.min(1, (elapsed - 8.8) / (9.4 - 8.8));
+    const p = Math.min(1, (elapsed - 6.6) / 0.9);
     dev = { x: 1100 + Math.sin(p * 3) * 15, y: 560 + Math.cos(p * 3) * 15, isIBeam: false, actionText: "" };
   }
 
-  // Pre-flock: Return 6 collaborator cursors
-  if (elapsed < 9.4) {
+  // Pre-flock phase (before 7.6s): Render the 6 collaborator cursors
+  if (elapsed < 7.6) {
     return [
       { id: "kanak", name: "Kanak", color: PURPLE, ...kanak, tagScale },
       { id: "robin", name: "Robin", color: DARK_PURPLE, ...robin, tagScale },
@@ -1292,78 +1274,93 @@ function getDesktopCollaboratorCursors(
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // FLOCK PHASE (9.4s -> 13.1s): 14 cursors fly together as a school of fish
+  // FLOCK ENDING (7.6s -> 11.0s): 18 Tumbling Arrows Clustering & Hopping
   // ───────────────────────────────────────────────────────────────────────────
-  const initialPositions = [kanak, robin, alex, sam, kai, dev];
-  const flockDuration = 3.3; // 3.3 seconds flight
-  const gatherBlend = easeInOut(Math.min(1, Math.max(0, (elapsed - 9.4) / 0.4)));
+  const flockElapsed = elapsed - 7.6; // 0.0s -> 3.4s
+  const arrows: CursorViewProps[] = [];
 
-  const flockCursors: CursorViewProps[] = [];
+  for (let i = 0; i < 18; i++) {
+    const tumble = (BASE_ANGLES[i] + elapsed * TUMBLE_SPEEDS[i]) % 360;
+    const isStray = i >= 15; // 3 stray arrows lagging and crossing wide areas
 
-  for (let i = 0; i < 14; i++) {
-    const lag = i * 0.024; // slight offset / lag like a school of fish
-    const effTime = Math.max(0, elapsed - 9.5 - lag);
-    const u = Math.min(1.05, effTime / flockDuration);
+    let curX = 0;
+    let curY = 0;
 
-    const pos = evalSpline(DESKTOP_FLOCK_WAYPOINTS, u);
-    const offset = DESKTOP_FLOCK_OFFSETS[i] || { x: 0, y: 0 };
+    // Stage 1: Scatter fast (0.0s -> 0.4s) & Rush into Dense Cluster (0.4s -> 0.8s)
+    if (flockElapsed < 0.8) {
+      if (flockElapsed < 0.35) {
+        // Scatter fast across the whole hero on erratic paths
+        const p = flockElapsed / 0.35;
+        const scatter = SCATTER_POINTS[i];
+        curX = lerp(SCATTER_POINTS[(i + 5) % 18].x, scatter.x, easeOutCubic(p));
+        curY = lerp(SCATTER_POINTS[(i + 5) % 18].y, scatter.y, easeOutCubic(p));
+      } else {
+        // Rush into one dense overlapping cluster about 60-80px wide
+        const p = (flockElapsed - 0.35) / 0.45;
+        const easeP = easeInOut(p);
+        const scatter = SCATTER_POINTS[i];
+        const angle = (i / 18) * Math.PI * 2 + flockElapsed * 4;
+        const radius = 12 + (i % 5) * 6; // Cluster width ~60-80px
+        const targetX = HOP_TARGETS[0].x + Math.cos(angle) * radius;
+        const targetY = HOP_TARGETS[0].y + Math.sin(angle) * radius;
+        curX = lerp(scatter.x, targetX, easeP);
+        curY = lerp(scatter.y, targetY, easeP);
+      }
+    }
+    // Stage 2: Dense Cluster Hopping quickly across 4-5 points (0.8s -> 2.8s)
+    else if (flockElapsed < 2.8) {
+      const hopTime = flockElapsed - 0.8; // 0.0s -> 2.0s
+      // 5 hops, ~0.4s per hop
+      const hopIdx = Math.min(4, Math.floor(hopTime / 0.4));
+      const localP = easeInOut((hopTime - hopIdx * 0.4) / 0.4);
 
-    // Fish / murmuration harmonic wobble
-    const wobbleX = Math.sin(elapsed * 7.5 + i * 1.15) * 6.5;
-    const wobbleY = Math.cos(elapsed * 6.5 + i * 1.35) * 5.5;
+      const fromTarget = HOP_TARGETS[hopIdx];
+      const toTarget = HOP_TARGETS[hopIdx + 1];
 
-    const targetX = pos.x + offset.x + wobbleX;
-    const targetY = pos.y + offset.y + wobbleY;
+      // Swirling motion inside the cluster
+      const swirlSpeed = 6.0;
+      const swirlAngle = (i / 18) * Math.PI * 2 + hopTime * swirlSpeed + (i % 2 === 0 ? 1 : -1) * hopTime * 2;
+      const clusterRadius = 15 + (i % 4) * 7; // 30-70px dense cluster
 
-    // Smooth gather from previous endpoint for the 6 original cursors
-    let curX = targetX;
-    let curY = targetY;
-    if (i < 6) {
-      curX = lerp(initialPositions[i].x, targetX, gatherBlend);
-      curY = lerp(initialPositions[i].y, targetY, gatherBlend);
+      const clusterCenterX = lerp(fromTarget.x, toTarget.x, localP);
+      const clusterCenterY = lerp(fromTarget.y, toTarget.y, localP);
+
+      if (isStray) {
+        // Stray arrows lag behind and cross wide areas
+        const strayOffset = Math.sin(hopTime * 4 + i) * 120;
+        const strayOffsetY = Math.cos(hopTime * 3 + i) * 90;
+        curX = clusterCenterX + strayOffset;
+        curY = clusterCenterY + strayOffsetY;
+      } else {
+        curX = clusterCenterX + Math.cos(swirlAngle) * clusterRadius;
+        curY = clusterCenterY + Math.sin(swirlAngle) * clusterRadius;
+      }
+    }
+    // Stage 3: Stretching into streaming line and exiting fast top-left (2.8s -> 3.4s)
+    else {
+      const exitTime = flockElapsed - 2.8; // 0.0s -> 0.6s
+      const streamLag = i * 0.022;
+      const effExitP = Math.max(0, (exitTime - streamLag) / 0.45);
+      const easeExit = easeInOut(Math.min(1, effExitP));
+
+      const startHop = HOP_TARGETS[5]; // Heading
+      const exitTarget = HOP_TARGETS[6]; // Top-left exit (-180, -160)
+
+      // Line offset along stream
+      const streamLineSpread = (i - 9) * 8;
+      curX = lerp(startHop.x + streamLineSpread, exitTarget.x, easeExit);
+      curY = lerp(startHop.y + streamLineSpread, exitTarget.y, easeExit);
     }
 
-    // Direction angle for dynamic banking / rotation along the flight path
-    const nextPos = evalSpline(DESKTOP_FLOCK_WAYPOINTS, Math.min(1.05, u + 0.02));
-    const dx = nextPos.x - pos.x;
-    const dy = nextPos.y - pos.y;
-    const motionAngle = Math.atan2(dy, dx) * (180 / Math.PI);
-    // Standard arrow points toward top-left (-135deg)
-    const tilt = Math.max(-25, Math.min(25, (motionAngle - -135) * 0.45));
-
-    // Trailing soft trail points behind the arrow
-    const trail: CursorTrailPoint[] = [];
-    if (u > 0.04) {
-      const trail1 = evalSpline(DESKTOP_FLOCK_WAYPOINTS, Math.max(0, u - 0.035));
-      trail.push({
-        x: trail1.x + offset.x + wobbleX * 0.7,
-        y: trail1.y + offset.y + wobbleY * 0.7,
-        opacity: 0.35,
-        size: 4,
-      });
-      const trail2 = evalSpline(DESKTOP_FLOCK_WAYPOINTS, Math.max(0, u - 0.07));
-      trail.push({
-        x: trail2.x + offset.x + wobbleX * 0.4,
-        y: trail2.y + offset.y + wobbleY * 0.4,
-        opacity: 0.18,
-        size: 2.5,
-      });
-    }
-
-    // Fade only in the last moment AFTER leaving the viewport (-40 boundary)
+    // Arrows are removed/faded ONLY after they have physically left the screen (-40 boundary)
     let opacity = 1.0;
-    if (i >= 6) {
-      // Joining cursors fade in seamlessly between 9.5s and 9.8s
-      opacity = easeOutCubic(Math.min(1, Math.max(0, (elapsed - 9.5) / 0.3)));
-    }
-    // If completely outside the viewport top-left, fade out only in the last moment
-    if (curX < -40 || curY - 50 < -40) {
-      const exitDist = Math.max(0, -40 - Math.min(curX, curY));
-      opacity = Math.max(0, opacity * (1 - exitDist / 120));
+    if (curX < -40 || curY < -40) {
+      const distPastBoundary = Math.max(0, -40 - Math.min(curX, curY));
+      opacity = Math.max(0, 1 - distPastBoundary / 80);
     }
 
-    flockCursors.push({
-      id: `flock-${i}`,
+    arrows.push({
+      id: `desk-arrow-${i}`,
       name: "",
       color: DESKTOP_FLOCK_COLORS[i],
       x: curX,
@@ -1372,12 +1369,11 @@ function getDesktopCollaboratorCursors(
       actionText: "",
       opacity,
       tagScale: 0,
-      rotation: tilt,
-      trail,
+      rotation: tumble,
     });
   }
 
-  return flockCursors;
+  return arrows;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1386,32 +1382,32 @@ function getDesktopCollaboratorCursors(
 
 function MobileBuildScene({ elapsed }: { elapsed: number }) {
   const outlineOpacity =
-    elapsed >= 8.8 ? Math.max(0, 1 - (elapsed - 8.8) / 0.8) : 1;
+    elapsed >= 7.0 ? Math.max(0, 1 - (elapsed - 7.0) / 0.6) : 1;
 
   // Mobile Element Timers
-  const mobileNavDrag = getDragState(elapsed, 0.5, 1.0, 16, 16, 358, 68);
-  const showMobileNav = elapsed >= 1.5;
+  const mobileNavDrag = getDragState(elapsed, 0.25, 0.75, 16, 16, 358, 68);
+  const showMobileNav = elapsed >= 1.0;
 
-  const mobileHeadingL1 = getTypingProgress(elapsed, 1.6, 0.6, "Hey,");
-  const mobileHeadingL2 = getTypingProgress(elapsed, 2.3, 0.8, "I'm Kanak!");
+  const mobileHeadingL1 = getTypingProgress(elapsed, 1.0, 0.2, "Hey,");
+  const mobileHeadingL2 = getTypingProgress(elapsed, 1.3, 0.35, "I'm Kanak!");
 
-  const mobileProductDrag = getDragState(elapsed, 3.0, 1.0, 16, 140, 166, 180);
-  const isMobileProductColor = elapsed >= 4.0;
-  const mobileProductText = getTypingProgress(elapsed, 4.1, 0.8, "Product Designer");
+  const mobileProductDrag = getDragState(elapsed, 1.4, 0.6, 16, 140, 166, 180);
+  const isMobileProductColor = elapsed >= 2.0;
+  const mobileProductText = getTypingProgress(elapsed, 2.1, 0.55, "Product Designer");
 
-  const mobileUiuxDrag = getDragState(elapsed, 3.8, 1.0, 180, 140, 320, 180);
-  const isMobileUiuxColor = elapsed >= 4.8;
-  const mobileUiuxText = getTypingProgress(elapsed, 4.9, 0.8, "UI/UX Designer");
+  const mobileUiuxDrag = getDragState(elapsed, 2.0, 0.6, 180, 140, 320, 180);
+  const isMobileUiuxColor = elapsed >= 2.6;
+  const mobileUiuxText = getTypingProgress(elapsed, 2.7, 0.5, "UI/UX Designer");
 
-  const mobilePortraitDrag = getDragState(elapsed, 4.6, 1.2, 35, 200, 355, 620);
-  const isMobileImageDropped = elapsed >= 6.4;
+  const mobilePortraitDrag = getDragState(elapsed, 0.3, 1.0, 35, 200, 355, 620);
+  const isMobileImageDropped = elapsed >= 3.5;
 
-  const mobileBioDrag = getDragState(elapsed, 6.2, 0.8, 16, 640, 366, 735);
+  const mobileBioDrag = getDragState(elapsed, 2.5, 0.6, 16, 640, 366, 735);
   const bioFullText =
     "I design experiences that live at the edge of instinct and intention where every detail has a purpose.";
-  const mobileBioText = getTypingProgress(elapsed, 7.0, 1.6, bioFullText);
+  const mobileBioText = getTypingProgress(elapsed, 3.2, 3.4, bioFullText);
 
-  // 4 Mobile Cursors + 5 Joining Cursors = 9 cursors flock
+  // 4 Mobile Cursors -> 8 Mobile Tumbling Arrows in Flock
   const cursors = getMobileCollaboratorCursors(elapsed, {
     navDrag: mobileNavDrag,
     productDrag: mobileProductDrag,
@@ -1462,7 +1458,7 @@ function MobileBuildScene({ elapsed }: { elapsed: number }) {
           )}
 
           {/* Mobile Heading */}
-          {elapsed >= 1.5 && (
+          {elapsed >= 1.0 && (
             <div className="absolute left-[16px] top-[76px] font-['Architects_Daughter'] text-[32px] leading-[40px] text-black capitalize">
               <p className="mb-0">
                 {mobileHeadingL1.text}
@@ -1602,39 +1598,19 @@ function MobileBuildScene({ elapsed }: { elapsed: number }) {
   );
 }
 
-const MOBILE_FLOCK_WAYPOINTS = [
-  { x: 380, y: 640 }, // before
-  { x: 300, y: 540 }, // M0: Gather over bio area
-  { x: 260, y: 420 }, // M1: Rising over right area
-  { x: 195, y: 320 }, // M2: Swoop across the portrait
-  { x: 120, y: 160 }, // M3: Across heading and pills
-  { x: 40, y: 50 },   // M4: Streaming towards top-left
-  { x: -140, y: -100 },// M5: Exiting viewport top-left
-  { x: -240, y: -180 },// after
+const MOBILE_HOP_TARGETS = [
+  { x: 300, y: 560 }, // 0: Bio area (8.4s)
+  { x: 195, y: 380 }, // 1: Portrait (8.8s)
+  { x: 90, y: 160 },  // 2: Product pill (9.2s)
+  { x: 250, y: 160 }, // 3: UI/UX pill (9.6s)
+  { x: 180, y: 100 }, // 4: Heading (10.0s)
+  { x: 195, y: 380 }, // 5: Portrait re-hop (10.4s)
+  { x: -100, y: -100 }, // 6: Exit top-left (11.0s)
 ];
 
-const MOBILE_FLOCK_OFFSETS = [
-  { x: 0, y: 0 },
-  { x: -16, y: -12 },
-  { x: -14, y: 15 },
-  { x: -30, y: -8 },
-  { x: -28, y: 18 },
-  { x: -44, y: -4 },
-  { x: -48, y: -20 },
-  { x: -46, y: 22 },
-  { x: -62, y: -10 },
-];
-
-const MOBILE_FLOCK_COLORS = [
-  PURPLE,
-  PINK,
-  GOLD,
-  ACCENT_VIOLET,
-  PURPLE,
-  DARK_PURPLE,
-  GREEN,
-  PINK,
-  GOLD,
+const MOBILE_SCATTER_POINTS = [
+  { x: 60, y: 80 }, { x: 320, y: 100 }, { x: 195, y: 250 }, { x: 80, y: 480 },
+  { x: 310, y: 460 }, { x: 180, y: 700 }, { x: 60, y: 640 }, { x: 320, y: 680 },
 ];
 
 function getMobileCollaboratorCursors(
@@ -1647,56 +1623,56 @@ function getMobileCollaboratorCursors(
     bioDrag: DragBoxState | null;
   }
 ): CursorViewProps[] {
-  const tagScale = elapsed < 8.8 ? 1 : Math.max(0, 1 - (elapsed - 8.8) / 0.6);
-  const isPostBuild = elapsed >= 9.4;
+  const tagScale = elapsed < 7.0 ? 1 : Math.max(0, 1 - (elapsed - 7.0) / 0.5);
+  const isPostBuild = elapsed >= 7.5;
 
   let kanak = { x: -40, y: 80, isIBeam: false, actionText: "" };
-  if (elapsed < 0.5) {
+  if (elapsed < 0.25) {
     kanak = { x: -40, y: 80, isIBeam: false, actionText: "" };
-  } else if (elapsed < 1.5 && state.navDrag) {
+  } else if (elapsed < 1.0 && state.navDrag) {
     kanak = { x: state.navDrag.currentX, y: state.navDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 3.8) {
+  } else if (elapsed < 2.0) {
     kanak = { x: 180, y: 140, isIBeam: false, actionText: "" };
-  } else if (elapsed < 4.8 && state.uiuxDrag) {
+  } else if (elapsed < 2.6 && state.uiuxDrag) {
     kanak = { x: state.uiuxDrag.currentX, y: state.uiuxDrag.currentY, isIBeam: false, actionText: "Draw" };
   } else {
     kanak = { x: 250, y: 160, isIBeam: !isPostBuild, actionText: "Type" };
   }
 
   let alex = { x: 420, y: 60, isIBeam: false, actionText: "" };
-  if (elapsed < 3.0) {
+  if (elapsed < 1.4) {
     alex = { x: 420, y: 60, isIBeam: false, actionText: "" };
-  } else if (elapsed < 4.0 && state.productDrag) {
+  } else if (elapsed < 2.0 && state.productDrag) {
     alex = { x: state.productDrag.currentX, y: state.productDrag.currentY, isIBeam: false, actionText: "Draw" };
   } else {
     alex = { x: 90, y: 160, isIBeam: !isPostBuild, actionText: "Type" };
   }
 
   let kai = { x: 200, y: -40, isIBeam: false, actionText: "" };
-  if (elapsed < 4.6) {
+  if (elapsed < 0.3) {
     kai = { x: 200, y: -40, isIBeam: false, actionText: "" };
-  } else if (elapsed < 5.8 && state.portraitDrag) {
+  } else if (elapsed < 1.3 && state.portraitDrag) {
     kai = { x: state.portraitDrag.currentX, y: state.portraitDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 6.4) {
+  } else if (elapsed < 3.5) {
     kai = { x: 195, y: 410, isIBeam: false, actionText: "Drop image" };
   } else {
     kai = { x: 240, y: 460, isIBeam: false, actionText: "" };
   }
 
   let dev = { x: -40, y: 500, isIBeam: false, actionText: "" };
-  if (elapsed < 1.5) {
+  if (elapsed < 1.0) {
     dev = { x: -40, y: 500, isIBeam: false, actionText: "" };
-  } else if (elapsed < 3.2) {
+  } else if (elapsed < 1.7) {
     dev = { x: 180, y: 100, isIBeam: !isPostBuild, actionText: "Type" };
-  } else if (elapsed < 6.2) {
+  } else if (elapsed < 2.5) {
     dev = { x: 16, y: 640, isIBeam: false, actionText: "" };
-  } else if (elapsed < 7.0 && state.bioDrag) {
+  } else if (elapsed < 3.1 && state.bioDrag) {
     dev = { x: state.bioDrag.currentX, y: state.bioDrag.currentY, isIBeam: false, actionText: "Draw" };
   } else {
     dev = { x: 200, y: 690, isIBeam: !isPostBuild, actionText: "Type" };
   }
 
-  if (elapsed < 9.4) {
+  if (elapsed < 7.6) {
     return [
       { id: "kanak", name: "Kanak", color: PURPLE, ...kanak, tagScale },
       { id: "alex", name: "Alex", color: PINK, ...alex, tagScale },
@@ -1705,76 +1681,78 @@ function getMobileCollaboratorCursors(
     ];
   }
 
-  // Mobile Flock (4 original + 5 joining = 9 cursors)
-  const initialPositions = [kanak, alex, kai, dev];
-  const flockDuration = 3.3;
-  const gatherBlend = easeInOut(Math.min(1, Math.max(0, (elapsed - 9.4) / 0.4)));
+  // Mobile Flock (8 tumbling arrows)
+  const flockElapsed = elapsed - 7.6;
+  const arrows: CursorViewProps[] = [];
 
-  const flockCursors: CursorViewProps[] = [];
+  for (let i = 0; i < 8; i++) {
+    const tumble = (BASE_ANGLES[i] + elapsed * TUMBLE_SPEEDS[i]) % 360;
+    let curX = 0;
+    let curY = 0;
 
-  for (let i = 0; i < 9; i++) {
-    const lag = i * 0.026;
-    const effTime = Math.max(0, elapsed - 9.5 - lag);
-    const u = Math.min(1.05, effTime / flockDuration);
+    if (flockElapsed < 0.8) {
+      if (flockElapsed < 0.35) {
+        const p = flockElapsed / 0.35;
+        const scatter = MOBILE_SCATTER_POINTS[i];
+        curX = lerp(MOBILE_SCATTER_POINTS[(i + 3) % 8].x, scatter.x, easeOutCubic(p));
+        curY = lerp(MOBILE_SCATTER_POINTS[(i + 3) % 8].y, scatter.y, easeOutCubic(p));
+      } else {
+        const p = (flockElapsed - 0.35) / 0.45;
+        const scatter = MOBILE_SCATTER_POINTS[i];
+        const angle = (i / 8) * Math.PI * 2 + flockElapsed * 4;
+        const targetX = MOBILE_HOP_TARGETS[0].x + Math.cos(angle) * 20;
+        const targetY = MOBILE_HOP_TARGETS[0].y + Math.sin(angle) * 20;
+        curX = lerp(scatter.x, targetX, easeInOut(p));
+        curY = lerp(scatter.y, targetY, easeInOut(p));
+      }
+    } else if (flockElapsed < 2.8) {
+      const hopTime = flockElapsed - 0.8;
+      const hopIdx = Math.min(4, Math.floor(hopTime / 0.4));
+      const localP = easeInOut((hopTime - hopIdx * 0.4) / 0.4);
 
-    const pos = evalSpline(MOBILE_FLOCK_WAYPOINTS, u);
-    const offset = MOBILE_FLOCK_OFFSETS[i] || { x: 0, y: 0 };
+      const fromT = MOBILE_HOP_TARGETS[hopIdx];
+      const toT = MOBILE_HOP_TARGETS[hopIdx + 1];
 
-    const wobbleX = Math.sin(elapsed * 7.5 + i * 1.2) * 5;
-    const wobbleY = Math.cos(elapsed * 6.5 + i * 1.4) * 4;
+      const swirlAngle = (i / 8) * Math.PI * 2 + hopTime * 5.0;
+      const cX = lerp(fromT.x, toT.x, localP);
+      const cY = lerp(fromT.y, toT.y, localP);
 
-    const targetX = pos.x + offset.x + wobbleX;
-    const targetY = pos.y + offset.y + wobbleY;
+      curX = cX + Math.cos(swirlAngle) * 22;
+      curY = cY + Math.sin(swirlAngle) * 22;
+    } else {
+      const exitTime = flockElapsed - 2.8;
+      const streamLag = i * 0.024;
+      const effExitP = Math.max(0, (exitTime - streamLag) / 0.45);
+      const easeExit = easeInOut(Math.min(1, effExitP));
 
-    let curX = targetX;
-    let curY = targetY;
-    if (i < 4) {
-      curX = lerp(initialPositions[i].x, targetX, gatherBlend);
-      curY = lerp(initialPositions[i].y, targetY, gatherBlend);
-    }
+      const startHop = MOBILE_HOP_TARGETS[5];
+      const exitTarget = MOBILE_HOP_TARGETS[6];
 
-    const nextPos = evalSpline(MOBILE_FLOCK_WAYPOINTS, Math.min(1.05, u + 0.02));
-    const dx = nextPos.x - pos.x;
-    const dy = nextPos.y - pos.y;
-    const motionAngle = Math.atan2(dy, dx) * (180 / Math.PI);
-    const tilt = Math.max(-25, Math.min(25, (motionAngle - -135) * 0.45));
-
-    const trail: CursorTrailPoint[] = [];
-    if (u > 0.04) {
-      const trail1 = evalSpline(MOBILE_FLOCK_WAYPOINTS, Math.max(0, u - 0.035));
-      trail.push({
-        x: trail1.x + offset.x + wobbleX * 0.7,
-        y: trail1.y + offset.y + wobbleY * 0.7,
-        opacity: 0.35,
-        size: 3.5,
-      });
+      curX = lerp(startHop.x, exitTarget.x, easeExit);
+      curY = lerp(startHop.y, exitTarget.y, easeExit);
     }
 
     let opacity = 1.0;
-    if (i >= 4) {
-      opacity = easeOutCubic(Math.min(1, Math.max(0, (elapsed - 9.5) / 0.3)));
-    }
     if (curX < -30 || curY < -30) {
-      const exitDist = Math.max(0, -30 - Math.min(curX, curY));
-      opacity = Math.max(0, opacity * (1 - exitDist / 90));
+      const dist = Math.max(0, -30 - Math.min(curX, curY));
+      opacity = Math.max(0, 1 - dist / 60);
     }
 
-    flockCursors.push({
-      id: `m-flock-${i}`,
+    arrows.push({
+      id: `mob-arrow-${i}`,
       name: "",
-      color: MOBILE_FLOCK_COLORS[i],
+      color: DESKTOP_FLOCK_COLORS[i],
       x: curX,
       y: curY,
       isIBeam: false,
       actionText: "",
       opacity,
       tagScale: 0,
-      rotation: tilt,
-      trail,
+      rotation: tumble,
     });
   }
 
-  return flockCursors;
+  return arrows;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1840,93 +1818,67 @@ function CollaboratorCursorView({
   opacity = 1,
   tagScale = 1,
   rotation = 0,
-  trail,
 }: CursorViewProps) {
   return (
-    <>
-      {/* Short soft trail points */}
-      {trail &&
-        trail.length > 0 &&
-        trail.map((t, idx) => (
+    <div
+      className="absolute pointer-events-none z-50 transition-opacity duration-200"
+      style={{
+        transform: `translate3d(${x}px, ${y}px, 0)`,
+        willChange: "transform, opacity",
+        opacity,
+      }}
+    >
+      {/* Pointer Graphic: Normal cursor size (16x16) with tumbling rotation */}
+      {isIBeam ? (
+        <div className="relative -top-2.5 -left-0.5 flex items-center">
           <div
-            key={idx}
-            className="absolute pointer-events-none rounded-full"
-            style={{
-              left: t.x,
-              top: t.y,
-              width: t.size,
-              height: t.size,
-              transform: "translate(-50%, -50%)",
-              backgroundColor: color,
-              opacity: t.opacity * opacity,
-              filter: "blur(0.5px)",
-              willChange: "transform, opacity",
-            }}
+            className="w-[2.5px] h-[18px] rounded-sm shadow-sm"
+            style={{ backgroundColor: color }}
           />
-        ))}
-
-      {/* Main Cursor Element */}
-      <div
-        className="absolute pointer-events-none z-50 transition-opacity duration-200"
-        style={{
-          transform: `translate3d(${x}px, ${y}px, 0)`,
-          willChange: "transform, opacity",
-          opacity,
-        }}
-      >
-        {/* Pointer Graphic */}
-        {isIBeam ? (
-          <div className="relative -top-2.5 -left-0.5 flex items-center">
-            <div
-              className="w-[2.5px] h-[18px] rounded-sm shadow-sm"
-              style={{ backgroundColor: color }}
+        </div>
+      ) : (
+        <div
+          style={{
+            transform: rotation ? `rotate(${rotation}deg)` : undefined,
+            transformOrigin: "4px 4px",
+          }}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="drop-shadow-sm"
+          >
+            <path
+              d="M0.5 0.5L6.5 15.5L9.2 9.2L15.5 6.5L0.5 0.5Z"
+              fill={color}
+              stroke="#ffffff"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
             />
-          </div>
-        ) : (
-          <div
-            style={{
-              transform: rotation ? `rotate(${rotation}deg)` : undefined,
-              transformOrigin: "1px 1px",
-              transition: "transform 0.08s ease-out",
-            }}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              className="drop-shadow-sm"
-            >
-              <path
-                d="M0.5 0.5L6.5 15.5L9.2 9.2L15.5 6.5L0.5 0.5Z"
-                fill={color}
-                stroke="#ffffff"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-        )}
+          </svg>
+        </div>
+      )}
 
-        {/* Collaborator Name Tag: shrinks away smoothly leaving only plain arrow cursors */}
-        {tagScale > 0.01 && (
-          <div
-            className="absolute left-3.5 top-3.5 flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-white text-[9.5px] font-medium tracking-tight shadow-sm whitespace-nowrap transition-transform duration-150 origin-top-left"
-            style={{
-              backgroundColor: color,
-              transform: `scale(${tagScale})`,
-              opacity: tagScale,
-            }}
-          >
-            <span>{name}</span>
-            {actionText && (
-              <span className="text-[8px] uppercase font-mono opacity-85 pl-0.5 border-l border-white/40">
-                {actionText}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    </>
+      {/* Collaborator Name Tag: shrinks away smoothly leaving only tumbling arrows */}
+      {tagScale > 0.01 && (
+        <div
+          className="absolute left-3.5 top-3.5 flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-white text-[9.5px] font-medium tracking-tight shadow-sm whitespace-nowrap transition-transform duration-150 origin-top-left"
+          style={{
+            backgroundColor: color,
+            transform: `scale(${tagScale})`,
+            opacity: tagScale,
+          }}
+        >
+          <span>{name}</span>
+          {actionText && (
+            <span className="text-[8px] uppercase font-mono opacity-85 pl-0.5 border-l border-white/40">
+              {actionText}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

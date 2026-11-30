@@ -67,7 +67,7 @@ export default function RootLayout({
         {/* Instant Session Check before First Paint */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var path=window.location.pathname;var isSubpage=path!=='/'&&path!=='';var q=window.location.search;var forceSplash=q.indexOf('splash=1')!==-1;var forceIntro=q.indexOf('intro=1')!==-1;var splashSeen=sessionStorage.getItem('visited_session');var introPlayed=sessionStorage.getItem('hero_build_played');var prefersReduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(isSubpage||(!forceSplash&&splashSeen)){document.documentElement.classList.add('splash-skip');}else{document.documentElement.classList.add('splash-pending');}if(!isSubpage&&!prefersReduced&&(!introPlayed||forceIntro)){document.documentElement.classList.add('hero-building');document.documentElement.setAttribute('data-hero-building','true');}}catch(e){document.documentElement.classList.add('splash-skip');}})();`,
+            __html: `(function(){try{var path=window.location.pathname;var isSubpage=path!=='/'&&path!=='';var q=window.location.search;var forceSplash=q.indexOf('splash=1')!==-1;var splashSeen=sessionStorage.getItem('visited_session');var prefersReduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(isSubpage||(!forceSplash&&splashSeen)){document.documentElement.classList.add('splash-skip');}else{document.documentElement.classList.add('splash-pending');}if(!isSubpage&&!prefersReduced){document.documentElement.classList.add('hero-building');document.documentElement.setAttribute('data-hero-building','true');}}catch(e){document.documentElement.classList.add('splash-skip');}})();`,
           }}
         />
         <noscript>

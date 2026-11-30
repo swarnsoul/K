@@ -117,6 +117,15 @@ export function markSplashDone(): void {
 let heroBuildDonePromise: Promise<void> | null = null;
 let resolveHeroBuildDone: (() => void) | null = null;
 
+export function resetHeroBuildSignal(): void {
+  heroBuildDonePromise = null;
+  resolveHeroBuildDone = null;
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.remove("hero-build-done");
+    document.documentElement.classList.remove("hero-build-skip");
+  }
+}
+
 export function onHeroBuildDone(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
 
@@ -152,12 +161,6 @@ export function markHeroBuildDone(): void {
 
   document.documentElement.classList.remove("hero-building");
   document.documentElement.classList.add("hero-build-done");
-
-  try {
-    sessionStorage.setItem("hero_build_played", "true");
-  } catch {
-    // ignore
-  }
 
   window.dispatchEvent(new CustomEvent("hero-build-completed"));
 
