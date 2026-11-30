@@ -1,4 +1,5 @@
 import React from "react";
+import HeroBuildIntro from "@/components/HeroBuildIntro";
 import { DesktopHeader, MobileHeader, FooterFloatingNav } from "@/components/Header";
 import { DesktopHero, MobileHero } from "@/components/Hero";
 import { DesktopProjects, MobileProjects } from "@/components/Projects";
@@ -10,6 +11,9 @@ import { DesktopContactFooter, MobileContactFooter } from "@/components/ContactF
 export default function Home() {
   return (
     <main className="w-full min-h-screen bg-transparent [overflow-x:clip]">
+      {/* Figma Collaborator Live-Build Intro Animation */}
+      <HeroBuildIntro />
+
       {/* =========================================================================
           DESKTOP CANVAS (>= 1280px: 1280px, 1440px, 1680px, 1920px, 2560px)
           Exact pixel-perfect Figma "Desktop - 9" implementation (node 140:671).
@@ -22,10 +26,14 @@ export default function Home() {
           data-node-id="140:671"
         >
           {/* Floating Navigation Header (120px) */}
-          <DesktopHeader />
+          <div data-build-target="desktop-nav" className="w-full">
+            <DesktopHeader />
+          </div>
 
           {/* Section 1: Hero (849px) */}
-          <DesktopHero />
+          <div data-build-target="desktop-hero" className="w-full">
+            <DesktopHero />
+          </div>
 
           {/* Section 2: Projects (Pinned left + Stacking project frames) */}
           <DesktopProjects />
@@ -53,8 +61,12 @@ export default function Home() {
           Fluid container with zero horizontal overflow.
           ========================================================================= */}
       <div className="xl:hidden w-full flex flex-col bg-transparent">
-        <MobileHeader />
-        <MobileHero />
+        <div data-build-target="mobile-nav" className="w-full">
+          <MobileHeader />
+        </div>
+        <div data-build-target="mobile-hero" className="w-full">
+          <MobileHero />
+        </div>
         <MobileProjects />
         <MobileProcess />
         <MobileTools />

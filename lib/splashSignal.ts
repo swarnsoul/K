@@ -109,3 +109,60 @@ export function markSplashDone(): void {
     resolveSplashDone = null;
   }
 }
+
+/**
+ * Hero Collaborator Build Signal
+ * Coordinates the post-splash Figma live-build animation with page interactivity.
+ */
+let heroBuildDonePromise: Promise<void> | null = null;
+let resolveHeroBuildDone: (() => void) | null = null;
+
+export function onHeroBuildDone(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+
+  if (
+    document.documentElement.classList.contains("hero-build-done") ||
+    document.documentElement.classList.contains("hero-build-skip")
+  ) {
+    return Promise.resolve();
+  }
+
+  if (!heroBuildDonePromise) {
+    heroBuildDonePromise = new Promise<void>((resolve) => {
+      resolveHeroBuildDone = resolve;
+
+      const handleEvent = () => {
+        window.removeEventListener("hero-build-completed", handleEvent);
+        resolve();
+      };
+      window.addEventListener("hero-build-completed", handleEvent);
+
+      // Failsafe timer (16s): resolve regardless
+      setTimeout(() => {
+        resolve();
+      }, 16000);
+    });
+  }
+
+  return heroBuildDonePromise;
+}
+
+export function markHeroBuildDone(): void {
+  if (typeof window === "undefined") return;
+
+  document.documentElement.classList.remove("hero-building");
+  document.documentElement.classList.add("hero-build-done");
+
+  try {
+    sessionStorage.setItem("hero_build_played", "true");
+  } catch {
+    // ignore
+  }
+
+  window.dispatchEvent(new CustomEvent("hero-build-completed"));
+
+  if (resolveHeroBuildDone) {
+    resolveHeroBuildDone();
+    resolveHeroBuildDone = null;
+  }
+}

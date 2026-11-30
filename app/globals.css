@@ -299,5 +299,32 @@ noscript #splash-screen {
   animation: waveformPulse 1.6s ease-in-out infinite;
 }
 
+/* ─── Hero Figma Collaborator Build Intro ─── */
+@keyframes dropBounce {
+  0% {
+    transform: scale(0.92) translateY(-6px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.03) translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-drop-bounce {
+  animation: dropBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* While the live Figma collaborator build is active, the static hero & header start armed */
+html.hero-building [data-build-target] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+
 
 

@@ -205,9 +205,11 @@ function CustomCursorInner() {
           } else {
             updateLabel(null);
           }
-        } else if (m.attributeName === "data-modal-open") {
-          const isModalOpen = document.documentElement.hasAttribute("data-modal-open");
-          if (isModalOpen) {
+        } else if (m.attributeName === "data-modal-open" || m.attributeName === "data-hero-building") {
+          const isModalOrBuilding =
+            document.documentElement.hasAttribute("data-modal-open") ||
+            document.documentElement.hasAttribute("data-hero-building");
+          if (isModalOrBuilding) {
             setTrackedElement(null);
             updateLabel(null);
           } else if (activeLabelElement) {
@@ -220,7 +222,7 @@ function CustomCursorInner() {
     });
     docObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-physics-dragging", "data-nav-holding", "data-modal-open"],
+      attributeFilter: ["data-physics-dragging", "data-nav-holding", "data-modal-open", "data-hero-building"],
     });
 
     // ─── Tick Loop ─────────────────────────────────────────────────────────────
@@ -395,7 +397,7 @@ function CustomCursorInner() {
       }
 
       // 3. Label resolution by event delegation (data-cursor-key or data-cursor)
-      if (document.documentElement.hasAttribute("data-modal-open")) {
+      if (document.documentElement.hasAttribute("data-modal-open") || document.documentElement.hasAttribute("data-hero-building")) {
         setTrackedElement(null);
         updateLabel(null);
       } else if (document.documentElement.hasAttribute("data-physics-dragging")) {

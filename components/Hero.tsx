@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, startTransition } from "react";
-import { onHeroReveal } from "@/lib/splashSignal";
+import { onHeroReveal, onHeroBuildDone } from "@/lib/splashSignal";
 
 export function lerpAngle(current: number, target: number, t: number): number {
   let diff = (target - current) % 360;
@@ -364,8 +364,9 @@ function useHeroInteractions() {
       new Promise((resolve) => setTimeout(resolve, ms));
 
     async function runTypewriter() {
-      // Wait for splash screen slide to be ~70% revealed before starting typewriter animation
+      // Wait for splash screen slide to be ~70% revealed, then wait for build intro if active
       await onHeroReveal();
+      await onHeroBuildDone();
       if (isCancelled) return;
       await new Promise<void>((r) => requestAnimationFrame(() => r()));
       if (isCancelled) return;
@@ -400,6 +401,21 @@ function useHeroInteractions() {
           bioCaret: false,
         });
         setRoamingState({ pink: false, purple: false });
+        return;
+      }
+
+      // If hero build intro ran, text was already typed by collaborator cursors
+      const didBuildIntroRun = document.documentElement.classList.contains("hero-build-done");
+      if (didBuildIntroRun) {
+        setTypingState({
+          badge1Count: TEXT_A.length,
+          badge1Caret: false,
+          badge2Count: TEXT_B.length,
+          badge2Caret: false,
+          bioCount: TEXT_C.length,
+          bioCaret: false,
+        });
+        setRoamingState({ pink: true, purple: true });
         return;
       }
 
