@@ -368,10 +368,22 @@ function useHeroInteractions() {
       await onHeroReveal();
       await onHeroBuildDone();
       if (isCancelled) return;
-      await new Promise<void>((r) => requestAnimationFrame(() => r()));
-      if (isCancelled) return;
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      if (isCancelled) return;
+
+      // If hero build intro ran, text was already typed by collaborator cursors
+      const didBuildIntroRun = document.documentElement.classList.contains("hero-build-done");
+      if (didBuildIntroRun) {
+        setTypingState({
+          badge1Count: TEXT_A.length,
+          badge1Caret: false,
+          badge2Count: TEXT_B.length,
+          badge2Caret: false,
+          bioCount: TEXT_C.length,
+          bioCaret: false,
+        });
+        setRoamingState({ pink: true, purple: true });
+        return;
+      }
+
 
       // Start safety timer only AFTER splash is done (short safety threshold)
       safetyTimer = setTimeout(() => {
@@ -404,20 +416,6 @@ function useHeroInteractions() {
         return;
       }
 
-      // If hero build intro ran, text was already typed by collaborator cursors
-      const didBuildIntroRun = document.documentElement.classList.contains("hero-build-done");
-      if (didBuildIntroRun) {
-        setTypingState({
-          badge1Count: TEXT_A.length,
-          badge1Caret: false,
-          badge2Count: TEXT_B.length,
-          badge2Caret: false,
-          bioCount: TEXT_C.length,
-          bioCaret: false,
-        });
-        setRoamingState({ pink: true, purple: true });
-        return;
-      }
 
       await sleep(20);
       if (isCancelled) return;
