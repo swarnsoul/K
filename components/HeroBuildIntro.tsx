@@ -1465,61 +1465,77 @@ function MobileBuildScene({
   const outlineOpacity =
     elapsed >= 7.0 ? Math.max(0, 1 - (elapsed - 7.0) / 0.6) : 1;
 
-  // Mobile Element Timers
-  const mobileNavDrag = getDragState(elapsed, 0.25, 0.75, 16, 16, 358, 68);
+  // Mobile Element Timers aligned 1:1 with MobileHeader + updated MobileHero (390px frame)
+  const mobileNavDrag = getDragState(elapsed, 0.25, 0.75, 12, 10, 378, 62);
   const showMobileNav = elapsed >= 1.0;
+  const showMobileSocialRail = elapsed >= 1.15;
 
   const mobileHeadingL1 = getTypingProgress(elapsed, 1.0, 0.2, "Hey,");
-  const mobileHeadingL2 = getTypingProgress(elapsed, 1.3, 0.35, "I'm Kanak!");
+  const mobileHeadingL2 = getTypingProgress(elapsed, 1.25, 0.35, "I’m Kanak!");
 
-  const mobileProductDrag = getDragState(elapsed, 1.4, 0.6, 16, 140, 166, 180);
-  const isMobileProductColor = elapsed >= 2.0;
-  const mobileProductText = getTypingProgress(elapsed, 2.1, 0.55, "Product Designer");
+  const mobileLavenderDrag = getDragState(elapsed, 0.9, 0.6, 134, 216, 373, 457);
+  const isLavenderFilled = elapsed >= 1.5;
 
-  const mobileUiuxDrag = getDragState(elapsed, 2.0, 0.6, 180, 140, 320, 180);
-  const isMobileUiuxColor = elapsed >= 2.6;
-  const mobileUiuxText = getTypingProgress(elapsed, 2.7, 0.5, "UI/UX Designer");
+  const mobileCreamDrag = getDragState(elapsed, 1.1, 0.6, 16, 422, 253, 593);
+  const isCreamFilled = elapsed >= 1.7;
 
-  const mobilePortraitDrag = getDragState(elapsed, 0.3, 1.0, 35, 200, 355, 620);
+  const mobilePortraitDrag = getDragState(elapsed, 0.3, 1.0, 81, 216, 327, 564);
   const isMobileImageDropped = elapsed >= 3.5;
 
-  const mobileBioDrag = getDragState(elapsed, 2.5, 0.6, 16, 640, 366, 735);
+  const mobileUiuxDrag = getDragState(elapsed, 2.0, 0.6, 28, 436, 194, 482);
+  const isMobileUiuxColor = elapsed >= 2.6;
+  const mobileUiuxText = getTypingProgress(elapsed, 2.7, 0.6, "UI/UX Designer");
+
+  const mobileProductDrag = getDragState(elapsed, 1.4, 0.6, 198, 531, 364, 577);
+  const isMobileProductColor = elapsed >= 2.0;
+  const mobileProductText = getTypingProgress(elapsed, 2.1, 0.6, "Product Designer");
+
+  const mobileBioDrag = getDragState(elapsed, 2.5, 0.6, 13, 593, 377, 741);
+  const isBioFramed = elapsed >= 3.1;
   const bioFullText =
     "I design experiences that live at the edge of instinct and intention where every detail has a purpose.";
-  const mobileBioText = getTypingProgress(elapsed, 3.2, 3.4, bioFullText);
+  const mobileBioText = getTypingProgress(elapsed, 3.2, 3.2, bioFullText);
+
+  const mobileCtaDrag = getDragState(elapsed, 4.8, 0.6, 95, 753, 295, 805);
+  const isCtaFilled = elapsed >= 5.4;
+  const mobileCtaText = getTypingProgress(elapsed, 5.5, 0.65, "Let’s talk design");
 
   // 4 Mobile Cursors -> Smooth Gather, Hover Swirl, Curved Top-Left Exit
   const cursors = getMobileCollaboratorCursors(elapsed, viewportWidth, {
     navDrag: mobileNavDrag,
+    lavenderDrag: mobileLavenderDrag,
+    creamDrag: mobileCreamDrag,
     productDrag: mobileProductDrag,
     uiuxDrag: mobileUiuxDrag,
     portraitDrag: mobilePortraitDrag,
     bioDrag: mobileBioDrag,
+    ctaDrag: mobileCtaDrag,
   });
 
   return (
     <div className="relative w-full h-full flex justify-center overflow-hidden">
       <div
         className="relative w-[390px] h-[844px] shrink-0 origin-top"
-        style={{ transform: "scale(min(1, calc((100vw - 8px) / 390)))" }}
+        style={{ transform: "scale(min(1, calc(100vw / 390)))" }}
       >
         <div
           className="absolute inset-0 transition-opacity duration-300 pointer-events-none"
           style={{ opacity: outlineOpacity }}
         >
-          {/* Mobile Header Bar */}
+          {/* Mobile Header Bar with Hanging Gold Rail & Hamburger */}
           {mobileNavDrag && (
             <div
-              className="absolute border-[1.5px] border-[#8364fc] transition-all flex items-center px-4 justify-between"
+              className="absolute border-[1.5px] border-[#8364fc] transition-all flex items-center px-3.5 justify-between overflow-visible"
               style={{
                 left: mobileNavDrag.x,
                 top: mobileNavDrag.y,
                 width: mobileNavDrag.w,
                 height: mobileNavDrag.h,
-                borderRadius: "16px",
+                borderRadius: "18px",
                 backgroundColor: showMobileNav
                   ? "rgba(255, 255, 255, 0.95)"
                   : "rgba(236, 232, 250, 0.25)",
+                borderColor: showMobileNav ? "rgba(0,0,0,0.08)" : PURPLE,
               }}
             >
               {mobileNavDrag.showBadge && (
@@ -1529,21 +1545,43 @@ function MobileBuildScene({
                   y={mobileNavDrag.h + 4}
                 />
               )}
-              <CornerHandles />
+              {!showMobileNav && <CornerHandles />}
               {showMobileNav && (
                 <>
-                  <img src="/assets/logo-nav-vectorized.svg" alt="" className="h-[22px]" />
-                  <span className="font-['Architects_Daughter'] text-[13px] text-neutral-800">
-                    Menu
-                  </span>
+                  <img src="/assets/logo-nav-vectorized.svg" alt="" className="w-[58px] h-[29px] object-contain" />
+                  {/* Hanging Social Rail in center */}
+                  {showMobileSocialRail && (
+                    <div className="absolute left-1/2 -translate-x-1/2 top-[13px] flex flex-col items-center pointer-events-none">
+                      <div className="w-[94px] h-[9px] rounded-full bg-[#ecd080] border border-black/20 flex items-center justify-around px-3">
+                        <span className="w-[5px] h-[5px] rounded-full bg-[#fef0b6] border border-black/30" />
+                        <span className="w-[5px] h-[5px] rounded-full bg-[#fef0b6] border border-black/30" />
+                      </div>
+                      <div className="flex items-start gap-2.5 -mt-[2px]">
+                        <div className="flex flex-col items-center">
+                          <div className="w-[1px] h-[15px] bg-black/55" />
+                          <img src="/assets/nav-linkedin.png" alt="" className="w-[30px] h-[30px] rounded-[7px] shadow-sm" />
+                        </div>
+                        <div className="flex flex-col items-center">
+                          <div className="w-[1px] h-[17px] bg-black/55" />
+                          <img src="/assets/nav-behance.png" alt="" className="w-[30px] h-[30px] rounded-[7px] shadow-sm" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {/* Hamburger icon */}
+                  <div className="flex flex-col gap-[4.5px] w-[20px]">
+                    <span className="w-full h-[2px] bg-black rounded-full" />
+                    <span className="w-full h-[2px] bg-black rounded-full" />
+                    <span className="w-full h-[2px] bg-black rounded-full" />
+                  </div>
                 </>
               )}
             </div>
           )}
 
-          {/* Mobile Heading */}
+          {/* Mobile Heading ("Hey, I'm Kanak!") */}
           {elapsed >= 1.0 && (
-            <div className="absolute left-[16px] top-[76px] font-['Architects_Daughter'] text-[32px] leading-[40px] text-black capitalize">
+            <div className="absolute left-[24px] top-[108px] font-['Architects_Daughter'] text-[45px] leading-[1.16] tracking-[-0.01em] text-black">
               <p className="mb-0">
                 {mobileHeadingL1.text}
                 {mobileHeadingL1.isTyping && (
@@ -1559,72 +1597,59 @@ function MobileBuildScene({
             </div>
           )}
 
-          {/* Mobile Product Designer Pill */}
-          {mobileProductDrag && (
+          {/* Pastel Lavender Backing Card (Top-Right) */}
+          {mobileLavenderDrag && (
             <div
-              className="absolute border-[1.5px] transition-all flex items-center justify-center"
+              className="absolute transition-colors duration-200"
               style={{
-                left: mobileProductDrag.x,
-                top: mobileProductDrag.y,
-                width: mobileProductDrag.w,
-                height: mobileProductDrag.h,
-                borderRadius: "6px",
-                backgroundColor: isMobileProductColor
-                  ? "#ee3f64"
-                  : "rgba(236, 232, 250, 0.4)",
-                borderColor: isMobileProductColor ? "#ffffff" : "#ee3f64",
-                borderWidth: isMobileProductColor ? "2.5px" : "1.5px",
+                left: mobileLavenderDrag.x,
+                top: mobileLavenderDrag.y,
+                width: mobileLavenderDrag.w,
+                height: mobileLavenderDrag.h,
+                borderRadius: "24px",
+                backgroundColor: isLavenderFilled ? "#dad1ff" : "rgba(218, 209, 255, 0.28)",
+                border: isLavenderFilled ? "none" : `1.5px solid ${PURPLE}`,
               }}
             >
-              <CornerHandles color={PINK} />
-              {isMobileProductColor && (
-                <span className="font-['Architects_Daughter'] text-[13px] text-white">
-                  {mobileProductText.text}
-                </span>
-              )}
+              {!isLavenderFilled && <CornerHandles />}
             </div>
           )}
 
-          {/* Mobile UI/UX Designer Pill */}
-          {mobileUiuxDrag && (
+          {/* Pastel Cream-Yellow Backing Card (Bottom-Left) */}
+          {mobileCreamDrag && (
             <div
-              className="absolute border-[1.5px] transition-all flex items-center justify-center"
+              className="absolute transition-colors duration-200"
               style={{
-                left: mobileUiuxDrag.x,
-                top: mobileUiuxDrag.y,
-                width: mobileUiuxDrag.w,
-                height: mobileUiuxDrag.h,
-                borderRadius: "6px",
-                backgroundColor: isMobileUiuxColor
-                  ? "#8364fc"
-                  : "rgba(236, 232, 250, 0.4)",
-                borderColor: isMobileUiuxColor ? "#ffffff" : "#8364fc",
-                borderWidth: isMobileUiuxColor ? "2.5px" : "1.5px",
+                left: mobileCreamDrag.x,
+                top: mobileCreamDrag.y,
+                width: mobileCreamDrag.w,
+                height: mobileCreamDrag.h,
+                borderRadius: "24px",
+                backgroundColor: isCreamFilled ? "#fef0b6" : "rgba(254, 240, 182, 0.35)",
+                border: isCreamFilled ? "none" : `1.5px solid ${GOLD}`,
               }}
             >
-              <CornerHandles color={PURPLE} />
-              {isMobileUiuxColor && (
-                <span className="font-['Architects_Daughter'] text-[13px] text-white">
-                  {mobileUiuxText.text}
-                </span>
-              )}
+              {!isCreamFilled && <CornerHandles color={GOLD} />}
             </div>
           )}
 
-          {/* Mobile Portrait Capsule */}
+          {/* Portrait Cutout Stage (x=81, y=216, w=246, h=348) */}
           {mobilePortraitDrag && (
             <div
-              className="absolute border-[1.5px] border-[#8364fc] overflow-hidden transition-all duration-300"
+              className="absolute overflow-hidden transition-all duration-300 z-10"
               style={{
                 left: mobilePortraitDrag.x,
                 top: mobilePortraitDrag.y,
                 width: mobilePortraitDrag.w,
                 height: mobilePortraitDrag.h,
-                borderRadius: "160px",
-                backgroundColor: "rgba(236, 232, 250, 0.4)",
+                borderRadius: "140px",
+                backgroundColor: isMobileImageDropped
+                  ? "transparent"
+                  : "rgba(236, 232, 250, 0.35)",
+                border: isMobileImageDropped ? "none" : `1.5px solid ${PURPLE}`,
               }}
             >
-              <CornerHandles />
+              {!isMobileImageDropped && <CornerHandles />}
               {!isMobileImageDropped && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-[#8364fc]/70">
                   <svg
@@ -1644,31 +1669,144 @@ function MobileBuildScene({
                 <img
                   src="/assets/des-ida-gner2.png"
                   alt=""
-                  className="w-full h-full object-cover animate-drop-bounce"
+                  className="w-full h-full object-cover rounded-[140px] animate-drop-bounce"
                 />
               )}
             </div>
           )}
 
-          {/* Mobile Bio Card */}
+          {/* Tilted UI/UX Designer Pill (Bottom-Left overlap, +7deg) */}
+          {mobileUiuxDrag && (
+            <div
+              className="absolute z-20 flex items-center justify-center transition-colors"
+              style={{
+                left: mobileUiuxDrag.x,
+                top: mobileUiuxDrag.y,
+                width: mobileUiuxDrag.w,
+                height: mobileUiuxDrag.h,
+                borderRadius: "8px",
+                transform: isMobileUiuxColor ? "rotate(7deg)" : "none",
+                backgroundColor: isMobileUiuxColor
+                  ? "#8364fc"
+                  : "rgba(236, 232, 250, 0.45)",
+                borderColor: isMobileUiuxColor ? "#ffffff" : PURPLE,
+                borderStyle: "solid",
+                borderWidth: isMobileUiuxColor ? "2.5px" : "1.5px",
+                boxShadow: isMobileUiuxColor ? "0px 4px 10px rgba(0,0,0,0.22)" : "none",
+              }}
+            >
+              {!isMobileUiuxColor && <CornerHandles color={PURPLE} />}
+              {isMobileUiuxColor && (
+                <span className="font-['Architects_Daughter'] text-[15.5px] leading-[1.2] text-white whitespace-nowrap">
+                  {mobileUiuxText.text}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Tilted Product Designer Pill (Bottom-Right overlap, -10deg) */}
+          {mobileProductDrag && (
+            <div
+              className="absolute z-20 flex items-center justify-center transition-colors"
+              style={{
+                left: mobileProductDrag.x,
+                top: mobileProductDrag.y,
+                width: mobileProductDrag.w,
+                height: mobileProductDrag.h,
+                borderRadius: "8px",
+                transform: isMobileProductColor ? "rotate(-10deg)" : "none",
+                backgroundColor: isMobileProductColor
+                  ? "#ee3f64"
+                  : "rgba(255, 228, 234, 0.45)",
+                borderColor: isMobileProductColor ? "#ffffff" : PINK,
+                borderStyle: "solid",
+                borderWidth: isMobileProductColor ? "2.5px" : "1.5px",
+                boxShadow: isMobileProductColor ? "0px 4px 10px rgba(0,0,0,0.22)" : "none",
+              }}
+            >
+              {!isMobileProductColor && <CornerHandles color={PINK} />}
+              {isMobileProductColor && (
+                <span className="font-['Architects_Daughter'] text-[15.5px] leading-[1.2] text-white whitespace-nowrap">
+                  {mobileProductText.text}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Framed Bio Selection Box with 4 Corner Drag Handles (x=13, y=593, w=364, h=148) */}
           {mobileBioDrag && (
             <div
-              className="absolute border-[1.5px] border-[#8364fc] p-3 bg-white/70"
+              className="absolute px-7 py-6"
               style={{
                 left: mobileBioDrag.x,
                 top: mobileBioDrag.y,
                 width: mobileBioDrag.w,
                 height: mobileBioDrag.h,
-                borderRadius: "8px",
+                border: isBioFramed ? "none" : `1.5px solid ${PURPLE}`,
+                backgroundColor: isBioFramed ? "transparent" : "rgba(255,255,255,0.45)",
               }}
             >
-              <CornerHandles />
-              <p className="font-sans text-[13px] leading-[18px] text-neutral-700">
+              {!isBioFramed ? (
+                <CornerHandles />
+              ) : (
+                <>
+                  <div className="absolute left-0 top-0 w-[20px] h-[20px] bg-[#d9d9d9] border-[2px] border-black" />
+                  <div className="absolute right-0 top-0 w-[20px] h-[20px] bg-[#d9d9d9] border-[2px] border-black" />
+                  <div className="absolute left-[20px] right-[20px] top-[9px] h-[2px] bg-black" />
+                  <div className="absolute left-[9px] top-[20px] bottom-[20px] w-[2px] bg-black" />
+                  <div className="absolute right-[9px] top-[20px] bottom-[20px] w-[2px] bg-black" />
+                  <div className="absolute left-0 bottom-0 w-[20px] h-[20px] bg-[#d9d9d9] border-[2px] border-black" />
+                  <div className="absolute right-0 bottom-0 w-[20px] h-[20px] bg-[#d9d9d9] border-[2px] border-black" />
+                  <div className="absolute left-[20px] right-[20px] bottom-[9px] h-[2px] bg-black" />
+                </>
+              )}
+              <p className="font-['Almarena_Neue',sans-serif] text-[15.5px] leading-[1.45] text-[#111111] text-left">
                 {mobileBioText.text}
                 {mobileBioText.isTyping && (
-                  <span className="inline-block w-[1.5px] h-[12px] bg-[#8364fc] ml-0.5 animate-pulse" />
+                  <span className="inline-block w-[1.5px] h-[14px] bg-black ml-0.5 animate-pulse" />
                 )}
               </p>
+            </div>
+          )}
+
+          {/* Black Pill CTA Button ("Let's talk design ↗") */}
+          {mobileCtaDrag && (
+            <div
+              className="absolute flex items-center justify-center gap-3.5 transition-colors"
+              style={{
+                left: mobileCtaDrag.x,
+                top: mobileCtaDrag.y,
+                width: mobileCtaDrag.w,
+                height: mobileCtaDrag.h,
+                borderRadius: "9999px",
+                backgroundColor: isCtaFilled ? "#171717" : "rgba(23, 23, 23, 0.12)",
+                border: isCtaFilled ? "none" : `1.5px solid ${PINK}`,
+                boxShadow: isCtaFilled ? "0 8px 20px rgba(0,0,0,0.18)" : "none",
+              }}
+            >
+              {!isCtaFilled && <CornerHandles color={PINK} />}
+              {isCtaFilled && (
+                <>
+                  <span className="font-['Architects_Daughter'] text-[16px] text-white leading-none whitespace-nowrap">
+                    {mobileCtaText.text}
+                  </span>
+                  {mobileCtaText.isDone && (
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 13L13 5M13 5H6.5M13 5V11.5" />
+                    </svg>
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>
@@ -1687,59 +1825,80 @@ function getMobileCollaboratorCursors(
   viewportWidth: number,
   state: {
     navDrag: DragBoxState | null;
+    lavenderDrag: DragBoxState | null;
+    creamDrag: DragBoxState | null;
     productDrag: DragBoxState | null;
     uiuxDrag: DragBoxState | null;
     portraitDrag: DragBoxState | null;
     bioDrag: DragBoxState | null;
+    ctaDrag: DragBoxState | null;
   }
 ): CursorViewProps[] {
   const tagScale = elapsed < 7.0 ? 1 : Math.max(0, 1 - (elapsed - 7.0) / 0.45);
   const isPostBuild = elapsed >= 7.5;
 
+  // Kanak (#8364fc): Nav -> Lavender backing card -> UI/UX Designer pill
   let kanak = { x: -40, y: 80, isIBeam: false, actionText: "" };
   if (elapsed < 0.25) {
     kanak = { x: -40, y: 80, isIBeam: false, actionText: "" };
   } else if (elapsed < 1.0 && state.navDrag) {
     kanak = { x: state.navDrag.currentX, y: state.navDrag.currentY, isIBeam: false, actionText: "Draw" };
+  } else if (elapsed < 1.5 && state.lavenderDrag) {
+    kanak = { x: state.lavenderDrag.currentX, y: state.lavenderDrag.currentY, isIBeam: false, actionText: "Draw" };
   } else if (elapsed < 2.0) {
-    kanak = { x: 180, y: 140, isIBeam: false, actionText: "" };
+    kanak = { x: 110, y: 440, isIBeam: false, actionText: "" };
   } else if (elapsed < 2.6 && state.uiuxDrag) {
     kanak = { x: state.uiuxDrag.currentX, y: state.uiuxDrag.currentY, isIBeam: false, actionText: "Draw" };
+  } else if (elapsed < 3.4) {
+    kanak = { x: 145, y: 458, isIBeam: !isPostBuild, actionText: "Type" };
   } else {
-    kanak = { x: 250, y: 160, isIBeam: !isPostBuild, actionText: "Type" };
+    kanak = { x: 185, y: 452, isIBeam: false, actionText: "" };
   }
 
-  let alex = { x: 420, y: 60, isIBeam: false, actionText: "" };
-  if (elapsed < 1.4) {
-    alex = { x: 420, y: 60, isIBeam: false, actionText: "" };
+  // Alex (#ee3f64): Cream-yellow backing card -> Product Designer pill -> Let's talk design CTA
+  let alex = { x: 420, y: 360, isIBeam: false, actionText: "" };
+  if (elapsed < 1.1) {
+    alex = { x: 420, y: 360, isIBeam: false, actionText: "" };
+  } else if (elapsed < 1.4 && state.creamDrag) {
+    alex = { x: state.creamDrag.currentX, y: state.creamDrag.currentY, isIBeam: false, actionText: "Draw" };
   } else if (elapsed < 2.0 && state.productDrag) {
     alex = { x: state.productDrag.currentX, y: state.productDrag.currentY, isIBeam: false, actionText: "Draw" };
+  } else if (elapsed < 2.8) {
+    alex = { x: 280, y: 554, isIBeam: !isPostBuild, actionText: "Type" };
+  } else if (elapsed < 4.8) {
+    alex = { x: 245, y: 585, isIBeam: false, actionText: "" };
+  } else if (elapsed < 5.4 && state.ctaDrag) {
+    alex = { x: state.ctaDrag.currentX, y: state.ctaDrag.currentY, isIBeam: false, actionText: "Draw" };
+  } else if (elapsed < 6.2) {
+    alex = { x: 225, y: 778, isIBeam: !isPostBuild, actionText: "Type" };
   } else {
-    alex = { x: 90, y: 160, isIBeam: !isPostBuild, actionText: "Type" };
+    alex = { x: 255, y: 775, isIBeam: false, actionText: "" };
   }
 
+  // Kai (#e3bf65): Portrait Cutout Frame -> Drop Image
   let kai = { x: 200, y: -40, isIBeam: false, actionText: "" };
   if (elapsed < 0.3) {
     kai = { x: 200, y: -40, isIBeam: false, actionText: "" };
   } else if (elapsed < 1.3 && state.portraitDrag) {
     kai = { x: state.portraitDrag.currentX, y: state.portraitDrag.currentY, isIBeam: false, actionText: "Draw" };
   } else if (elapsed < 3.5) {
-    kai = { x: 195, y: 410, isIBeam: false, actionText: "Drop image" };
+    kai = { x: 204, y: 380, isIBeam: false, actionText: "Drop image" };
   } else {
-    kai = { x: 240, y: 460, isIBeam: false, actionText: "" };
+    kai = { x: 240, y: 410, isIBeam: false, actionText: "" };
   }
 
-  let dev = { x: -40, y: 500, isIBeam: false, actionText: "" };
+  // Dev (#9d80fe): Heading Type -> Framed Bio Box -> Bio Text
+  let dev = { x: -40, y: 200, isIBeam: false, actionText: "" };
   if (elapsed < 1.0) {
-    dev = { x: -40, y: 500, isIBeam: false, actionText: "" };
+    dev = { x: -40, y: 200, isIBeam: false, actionText: "" };
   } else if (elapsed < 1.7) {
-    dev = { x: 180, y: 100, isIBeam: !isPostBuild, actionText: "Type" };
+    dev = { x: 175, y: 155, isIBeam: !isPostBuild, actionText: "Type" };
   } else if (elapsed < 2.5) {
-    dev = { x: 16, y: 640, isIBeam: false, actionText: "" };
+    dev = { x: 24, y: 595, isIBeam: false, actionText: "" };
   } else if (elapsed < 3.1 && state.bioDrag) {
     dev = { x: state.bioDrag.currentX, y: state.bioDrag.currentY, isIBeam: false, actionText: "Draw" };
   } else {
-    dev = { x: 200, y: 690, isIBeam: !isPostBuild, actionText: "Type" };
+    dev = { x: 205, y: 668, isIBeam: !isPostBuild, actionText: "Type" };
   }
 
   if (elapsed < 7.6) {
@@ -1752,7 +1911,7 @@ function getMobileCollaboratorCursors(
   }
 
   // Mobile Flock (7.6s -> 10.5s): Gather -> Hover Swirl -> Accelerating Curved Exit
-  const mobileScale = Math.min(1, Math.max(0.5, (viewportWidth - 8) / 390));
+  const mobileScale = Math.min(1, Math.max(0.5, viewportWidth / 390));
   const mobExitX = 195 - (viewportWidth / 2 + 160) / mobileScale;
   const mobExitY = -160 / mobileScale;
 
@@ -1760,10 +1919,10 @@ function getMobileCollaboratorCursors(
     idPrefix: "mob-arrow",
     count: 10,
     anchors: [
-      { x: 250, y: 160 }, // 0: Kanak (UI/UX)
-      { x: 90, y: 160 },  // 1: Alex (Product)
-      { x: 240, y: 460 }, // 2: Kai (Portrait)
-      { x: 200, y: 690 }, // 3: Dev (Bio)
+      { x: 185, y: 452 }, // 0: Kanak (UI/UX)
+      { x: 255, y: 775 }, // 1: Alex (CTA / Product)
+      { x: 240, y: 410 }, // 2: Kai (Portrait)
+      { x: 205, y: 668 }, // 3: Dev (Framed Bio)
     ],
     gatherCenter: { x: 195, y: 310 },
     hoverMid: { x: 225, y: 215 },
