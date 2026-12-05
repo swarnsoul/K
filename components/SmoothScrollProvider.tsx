@@ -116,10 +116,13 @@ export default function SmoothScrollProvider({
       }
 
       if (hash) {
-        const targetEl = document.querySelector(hash);
+        const matches = Array.from(document.querySelectorAll<HTMLElement>(hash));
+        const targetEl =
+          matches.find((el) => el.getBoundingClientRect().height > 0 || el.offsetParent !== null) ||
+          matches[0];
         if (targetEl) {
           e.preventDefault();
-          lenis.scrollTo(targetEl as HTMLElement, { offset: -20 });
+          lenis.scrollTo(targetEl, { offset: -20 });
         }
       }
     };

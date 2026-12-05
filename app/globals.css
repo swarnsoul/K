@@ -335,6 +335,22 @@ noscript #splash-screen {
   animation: stepSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 18s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {
     opacity: 1 !important;
@@ -346,7 +362,8 @@ noscript #splash-screen {
   .animate-waveform-pulse,
   .animate-gentle-float,
   .animate-swipe-cue,
-  .animate-step-in {
+  .animate-step-in,
+  .animate-marquee {
     animation: none !important;
   }
 }

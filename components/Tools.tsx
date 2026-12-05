@@ -137,8 +137,11 @@ export function CompanionsPhysicsContainer({
       // If container has not laid out yet, ResizeObserver will call setupPhysics
       if (width <= 0 || height <= 0) return;
 
-      if (width < 1200) {
-        currentIconSize = Math.max(56, Math.min(82.2, Math.round(DESIGNED_ICON_SIZE * (width / 1200))));
+      if (width < 520) {
+        currentIconSize = Math.max(36, Math.min(44, Math.round((width - 28) / 8.5)));
+        currentRadius = Math.round(currentIconSize * 0.24);
+      } else if (width < 1200) {
+        currentIconSize = Math.max(52, Math.min(82.2, Math.round(DESIGNED_ICON_SIZE * (width / 1200))));
         currentRadius = Math.round(DESIGNED_CORNER_RADIUS * (currentIconSize / DESIGNED_ICON_SIZE));
       } else {
         currentIconSize = DESIGNED_ICON_SIZE;
@@ -237,9 +240,10 @@ export function CompanionsPhysicsContainer({
       );
 
       // Floor
+      const effectiveFloorPadding = width < 520 ? 12 : FLOOR_PADDING;
       const floor = Bodies.rectangle(
         width / 2,
-        height - FLOOR_PADDING + WALL_THICKNESS / 2,
+        height - effectiveFloorPadding + WALL_THICKNESS / 2,
         width * 4,
         WALL_THICKNESS,
         { isStatic: true, restitution: 0.35, friction: 0.3 }
@@ -528,8 +532,11 @@ export function CompanionsPhysicsContainer({
           } else {
             rebuildWalls(w, h);
           }
-          if (w < 1200) {
-            currentIconSize = Math.max(56, Math.min(82.2, Math.round(DESIGNED_ICON_SIZE * (w / 1200))));
+          if (w < 520) {
+            currentIconSize = Math.max(36, Math.min(44, Math.round((w - 28) / 8.5)));
+            currentRadius = Math.round(currentIconSize * 0.24);
+          } else if (w < 1200) {
+            currentIconSize = Math.max(52, Math.min(82.2, Math.round(DESIGNED_ICON_SIZE * (w / 1200))));
             currentRadius = Math.round(DESIGNED_CORNER_RADIUS * (currentIconSize / DESIGNED_ICON_SIZE));
           } else {
             currentIconSize = DESIGNED_ICON_SIZE;
@@ -725,14 +732,14 @@ export function DesktopTools() {
 
 export function MobileTools() {
   return (
-    <section className="relative w-full bg-transparent border-b border-black pt-20 sm:pt-24 md:pt-28 pb-10 sm:pb-14 md:pb-16 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col items-center overflow-visible">
+    <section className="relative w-full bg-transparent border-b border-black/15 pt-24 sm:pt-28 pb-10 sm:pb-12 px-4 sm:px-6 flex flex-col items-center overflow-visible">
       <div
         data-reveal="scale"
-        className="w-full max-w-[1240px] bg-[#dad1ff] border border-white rounded-[24px] sm:rounded-[30px] shadow-[0px_8px_24px_rgba(131,100,252,0.16)] p-5 sm:p-8 md:p-10 relative flex flex-col gap-4"
+        className="w-full max-w-[460px] bg-[#dad1ff] border border-[#8364fc]/45 rounded-[24px] shadow-[0px_8px_22px_rgba(131,100,252,0.18)] pt-7 sm:pt-8 pb-3 px-4 sm:px-6 relative flex flex-col gap-2"
       >
-        {/* Peeking Girl on top-right border (Responsive) */}
+        {/* Peeking Kanak on top border (matches Figma PDF centered-right peeking pose) */}
         <div
-          className="absolute right-[10px] sm:right-[30px] md:right-[50px] -top-[62px] sm:-top-[90px] md:-top-[125px] w-[150px] sm:w-[220px] md:w-[300px] pointer-events-none z-30 select-none"
+          className="absolute left-1/2 -translate-x-1/4 -top-[68px] sm:-top-[82px] w-[164px] sm:w-[196px] pointer-events-none z-30 select-none"
           data-node-id="662:1520"
           data-name="image 79"
         >
@@ -744,21 +751,18 @@ export function MobileTools() {
           />
         </div>
 
-        {/* Top Header Safe Zone (icons stay strictly below this in their dedicated playground!) */}
-        <div className="relative z-10 flex flex-col items-start gap-1.5 pr-16 sm:pr-0">
-          <h2 className="font-['Architects_Daughter'] text-[25px] sm:text-[31px] md:text-[36px] leading-tight text-black select-text">
+        {/* Heading + Subtitle matching Figma Mobile card */}
+        <div className="relative z-10 flex flex-col items-start gap-1">
+          <h2 className="font-['Architects_Daughter'] text-[25px] sm:text-[30px] leading-tight text-black select-text">
             My Design Companions
           </h2>
-          <p className="font-['Almarena_Neue',sans-serif] font-normal text-[14px] sm:text-[15px] leading-[1.5] text-black/85 select-text max-w-[500px]">
+          <p className="font-['Almarena_Neue',sans-serif] font-normal text-[13.5px] sm:text-[14.5px] leading-[1.45] text-black/85 select-text">
             The softwares I rely on to research, design, prototype, and collaborate.
           </p>
-          <span className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 text-[#4a3f7a] font-['Almarena_Neue',sans-serif] text-[11px] font-medium border border-white">
-            ✨ Grab &amp; toss the icons below
-          </span>
         </div>
 
-        {/* Dedicated Bottom Physics Playground (zero overlap with title/subtitle!) */}
-        <div className="relative w-full h-[250px] sm:h-[280px] rounded-[18px] sm:rounded-[22px] bg-white/35 border border-white/70 overflow-hidden shadow-inner">
+        {/* Interactive Physics Playground at Bottom of Lavender Card */}
+        <div className="relative w-full h-[145px] sm:h-[168px] rounded-[16px] overflow-visible mt-1">
           <CompanionsPhysicsContainer isDesktop={false} />
         </div>
       </div>

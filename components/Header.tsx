@@ -658,9 +658,14 @@ export function MobileHeader() {
             </Link>
           </nav>
 
-          {/* Right side: Gold Rail + Hanging Icons & Mobile Toggle */}
+          {/* Centered Gold Rail + Hanging Icons on Mobile (< md) */}
+          <div className="md:hidden absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 scale-[0.74] sm:scale-[0.84] origin-center overflow-visible z-20">
+            <NavHangingUnit />
+          </div>
+
+          {/* Right side: Gold Rail (md+) & Mobile Toggle (< md) */}
           <div className="flex items-center gap-1 sm:gap-3 overflow-visible">
-            <div className="scale-[0.72] sm:scale-[0.86] md:scale-100 origin-right overflow-visible -mr-1 sm:mr-0">
+            <div className="hidden md:block overflow-visible">
               <NavHangingUnit />
             </div>
 

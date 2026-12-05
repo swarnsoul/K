@@ -237,45 +237,35 @@ export function MobileSocial() {
   return (
     <section
       id="about"
-      className="relative w-full bg-transparent border-b border-black py-12 sm:py-14 md:py-16 px-4 sm:px-6 md:px-8 flex flex-col items-center overflow-visible"
+      className="relative w-full bg-transparent py-10 sm:py-12 px-5 sm:px-6 flex flex-col items-center"
     >
-      <div className="w-full max-w-[890px] flex flex-col lg:flex-row items-center justify-between gap-8 sm:gap-10">
-        {/* Left Side: Green Scalloped Sticker & Pen (vertically balanced inside scallop!) */}
-        <div
-          data-reveal="scale"
-          className="w-full max-w-[335px] sm:max-w-[385px] aspect-[384/367] relative shrink-0 overflow-visible flex items-center justify-center"
-        >
-          {/* Scalloped Green BG */}
-          <img
-            src="/assets/union-1.svg"
-            alt="Curiosity badge background"
-            className="absolute inset-0 w-full h-full block pointer-events-none select-none"
-          />
-
-          {/* Centered Copy Group */}
-          <div className="relative z-10 px-8 sm:px-10 flex flex-col items-center justify-center text-center gap-4">
-            <p className="font-['Architects_Daughter'] text-[27px] sm:text-[33px] leading-[1.2] text-black">
-              You scrolled this far for a reason.
-            </p>
-            <p className="font-['Almarena_Neue',sans-serif] font-normal text-[16px] sm:text-[18px] leading-[1.45] text-[#225432] max-w-[260px]">
-              Let&apos;s turn that curiosity into a conversation.
-            </p>
-          </div>
-
-          {/* Pen Tool Illustration - Floating smoothly */}
-          <div className="absolute right-0 sm:right-1 -top-4 sm:-top-5 w-[64px] sm:w-[76px] h-[64px] sm:h-[76px] pointer-events-none select-none z-20 animate-gentle-float">
-            <div className="w-full h-full rotate-[-100deg]">
-              <img
-                src="/assets/pen-tool.png"
-                alt="Pen tool illustration"
-                className="w-full h-full object-contain"
-              />
-            </div>
-          </div>
+      <div className="w-full max-w-[460px] flex flex-col gap-5">
+        {/* Top Editorial Heading matching Figma PDF ("05 / LET'S CONNECT") */}
+        <div className="flex flex-col gap-2">
+          <span
+            data-reveal
+            className="font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] uppercase text-[#6b6b6b]"
+          >
+            05 / LET&apos;S CONNECT
+          </span>
+          <h2
+            data-reveal="left"
+            className="font-['Architects_Daughter'] text-[31px] sm:text-[36px] leading-[1.15] text-black"
+          >
+            You scrolled this far
+            <br />
+            for a reason.
+          </h2>
+          <p
+            data-reveal
+            className="font-['Almarena_Neue',sans-serif] font-normal text-[14px] sm:text-[15px] leading-[1.45] text-[#555555]"
+          >
+            Let&apos;s turn that curiosity into a conversation.
+          </p>
         </div>
 
-        {/* Right Side: Social Media Channels */}
-        <div className="w-full max-w-[420px] flex flex-col justify-end">
+        {/* 5 Social Channels with Diagonal Arrows & Desktop-Parity Hover Animations */}
+        <div className="w-full flex flex-col mt-1">
           {socialLinks.map((link, idx) => (
             <div
               key={idx}
@@ -287,11 +277,11 @@ export function MobileSocial() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`min-h-[52px] flex items-center justify-between gap-3.5 px-3 py-2.5 rounded-[14px] no-squiggle transition-all duration-200 ease-out active:scale-[0.985] ${link.hoverBgClass}`}
+                className={`min-h-[52px] flex items-center justify-between gap-3.5 px-2 -mx-2 py-2.5 rounded-[12px] no-squiggle transition-all duration-200 ease-out active:scale-[0.985] ${link.hoverBgClass}`}
                 data-cursor-key={link.cursorKey}
               >
                 <div
-                  className={`w-[34px] sm:w-[37px] h-[34px] sm:h-[37px] rounded-[8px] overflow-hidden shrink-0 transition-all duration-200 ease-out group-hover:scale-105 ${link.iconRotate} ${link.iconGlowClass}`}
+                  className={`w-[32px] h-[32px] rounded-[8px] overflow-hidden shrink-0 transition-all duration-200 ease-out group-hover:scale-105 ${link.iconRotate} ${link.iconGlowClass}`}
                 >
                   <img
                     src={link.icon}
@@ -300,23 +290,33 @@ export function MobileSocial() {
                   />
                 </div>
                 <span
-                  className={`font-['Almarena_Neue',sans-serif] font-normal text-[16px] sm:text-[18px] text-black truncate flex-1 transition-all duration-200 ease-out group-hover:translate-x-1 ${link.hoverTextClass}`}
+                  className={`font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] text-black truncate flex-1 transition-all duration-200 ease-out group-hover:translate-x-1 ${link.hoverTextClass}`}
                 >
                   {link.name}
                 </span>
-                <div className="w-[32px] sm:w-[38px] h-[26px] sm:h-[31px] shrink-0 text-black flex items-center justify-end transition-transform duration-200 ease-out group-hover:translate-x-1.5">
-                  <ArrowIcon
-                    className={`transition-colors duration-200 ${link.hoverArrowColor}`}
-                  />
-                </div>
+                <span
+                  className={`shrink-0 text-black flex items-center justify-center transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:-translate-y-1 ${link.hoverArrowColor}`}
+                  aria-hidden="true"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" />
+                  </svg>
+                </span>
               </a>
-              {link.hasLine && (
-                <div className="w-full h-[1px] relative my-1 bg-black/15 overflow-hidden">
-                  <div
-                    className={`absolute inset-0 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${link.hoverLineClass}`}
-                  />
-                </div>
-              )}
+              <div className="w-full h-[1px] relative my-0.5 bg-black/15 overflow-hidden">
+                <div
+                  className={`absolute inset-0 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${link.hoverLineClass}`}
+                />
+              </div>
             </div>
           ))}
         </div>

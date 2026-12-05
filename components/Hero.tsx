@@ -1130,88 +1130,44 @@ export function MobileHero() {
 }, [roamingState.pink, roamingState.purple]);
 
   return (
-    <section className="relative w-full bg-transparent overflow-hidden pt-8 sm:pt-10 pb-12 px-4 sm:px-6 md:px-10 flex flex-col items-center">
-      {/* Content Flow */}
-      <div className="relative z-10 w-full max-w-[680px] flex flex-col items-center gap-5 sm:gap-6">
-        {/* Headline */}
+    <section className="relative w-full bg-transparent overflow-x-clip pt-6 sm:pt-9 pb-6 px-5 sm:px-8 flex flex-col items-center">
+      {/* Main Content Flow */}
+      <div className="relative z-10 w-full max-w-[460px] flex flex-col items-center gap-5 sm:gap-6">
+        {/* 1. Left-aligned Heading matching Figma Mobile */}
         <div
           data-node-id="mobile-heading"
-          className="text-center font-['Architects_Daughter'] text-[36px] sm:text-[42px] md:text-[48px] leading-[1.12] text-black capitalize tracking-[-0.01em]"
+          data-reveal="left"
+          className="w-full text-left font-['Architects_Daughter'] text-[40px] sm:text-[48px] leading-[1.1] text-black tracking-[-0.01em]"
         >
           <p className="mb-0">Hey,</p>
           <p>I’m Kanak!</p>
         </div>
 
-        {/* Badges Row with Typewriter Text & Collaborator Arrows */}
-        <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-7 my-1 px-2">
-          {/* Pink Unit: Arrow + Product Designer Badge (Bottom-Left Outside) */}
+        {/* 2. Collage Portrait Stage: Lavender + Cream Backing Shapes, Portrait Cutout & Tilted Orbiting Pills */}
+        <div
+          data-reveal="scale"
+          className="relative w-full max-w-[348px] sm:max-w-[390px] h-[296px] sm:h-[330px] flex items-center justify-center my-1"
+        >
+          {/* Pastel Lavender Backing Block (Top-Right) */}
           <div
-            ref={pinkUnitRef}
-            className="collaborator-unit relative flex items-center pointer-events-none"
-          >
-            <div className="bg-[#ee3f64] border-[2.5px] sm:border-[3px] border-white rounded-[8px] shadow-[0px_3px_8px_rgba(0,0,0,0.22)] px-3.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-center relative z-10">
-              <span className="font-['Architects_Daughter'] text-[14.5px] sm:text-[17px] text-white whitespace-nowrap">
-                <TypewriterText
-                  text={TEXT_A}
-                  visibleCount={typingState.badge1Count}
-                  showCaret={typingState.badge1Caret}
-                  caretColor="bg-white"
-                />
-              </span>
-            </div>
-            {/* Pink arrow indicator safely tucked outside bottom-left corner */}
-            <div
-              ref={pinkCursorRef}
-              data-node-id="mobile-pink-cursor"
-              className="absolute -left-3.5 -bottom-3 w-[24px] h-[22px] sm:w-[28px] sm:h-[26px] rotate-[-105.11deg] pointer-events-none z-20 origin-center"
-            >
-              <img
-                src="/assets/vector.svg"
-                alt="Pointer arrow"
-                className="w-full h-full block"
-              />
-            </div>
-          </div>
+            className="absolute right-[8px] sm:right-[10px] top-[6px] w-[198px] sm:w-[224px] h-[196px] sm:h-[220px] rounded-[28px] bg-[#dad1ff]/95 pointer-events-none animate-gentle-float"
+            aria-hidden="true"
+          />
 
-          {/* Purple Unit: UI/UX Designer Badge */}
+          {/* Pastel Cream-Yellow Backing Block (Bottom-Left) */}
           <div
-            ref={purpleUnitRef}
-            className="collaborator-unit relative flex items-center pointer-events-none"
-          >
-            <div className="bg-[#8364fc] border-[2.5px] sm:border-[3px] border-white rounded-[9px] shadow-[0px_3.63px_9.08px_rgba(0,0,0,0.22)] px-3.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-center relative z-10">
-              <span className="font-['Architects_Daughter'] text-[14.5px] sm:text-[17px] text-white whitespace-nowrap">
-                <TypewriterText
-                  text={TEXT_B}
-                  visibleCount={typingState.badge2Count}
-                  showCaret={typingState.badge2Caret}
-                  caretColor="bg-white"
-                />
-              </span>
-            </div>
-            {/* Purple arrow indicator safely tucked outside top-right corner */}
-            <div
-              ref={purpleCursorRef}
-              data-node-id="mobile-purple-cursor"
-              className="absolute -right-3 -top-2.5 w-[23px] h-[24px] sm:w-[26px] sm:h-[27px] rotate-[18deg] pointer-events-none z-20 origin-center"
-            >
-              <img
-                src="/assets/vector1.svg"
-                alt="Pointer arrow"
-                className="w-full h-full block"
-              />
-            </div>
-          </div>
-        </div>
+            className="absolute left-[8px] sm:left-[10px] bottom-[8px] w-[176px] sm:w-[196px] h-[152px] sm:h-[170px] rounded-[28px] bg-[#fef0b6] pointer-events-none"
+            style={{ animation: "gentleFloat 4.2s ease-in-out infinite reverse" }}
+            aria-hidden="true"
+          />
 
-        {/* Central Portrait Visual with Floating Stickers */}
-        <div className="relative my-2 flex items-center justify-center">
-          {/* Central Portrait with Tap Toggle Crossfade */}
+          {/* Circular Portrait Cutout with Interactive Hover/Tap Crossfade */}
           <div
             ref={portraitRef}
             data-node-id="mobile-portrait"
             data-cursor-key="hero-portrait"
             data-state={showRealPhoto ? "real" : "cartoon"}
-            className="w-[248px] h-[326px] sm:w-[300px] sm:h-[395px] md:w-[340px] md:h-[445px] rounded-[180px] overflow-hidden shadow-[0_14px_34px_rgba(45,166,255,0.28)] relative bg-[#2da6ff] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] active:scale-[0.985] transition-transform duration-200"
+            className="relative z-10 w-[232px] h-[264px] sm:w-[260px] sm:h-[296px] rounded-[180px] overflow-hidden shadow-[0_14px_34px_rgba(45,166,255,0.22)] bg-[#2da6ff] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] active:scale-[0.985] transition-transform duration-200"
             onClick={() => setIsToggled((prev) => !prev)}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
@@ -1227,7 +1183,6 @@ export function MobileHero() {
             tabIndex={0}
             aria-label="Toggle portrait: cartoon to real photo"
           >
-            {/* Cartoon Image */}
             <img
               src="/assets/des-ida-gner2.png"
               alt="Kanak Cartoon Portrait"
@@ -1237,7 +1192,6 @@ export function MobileHero() {
                 showRealPhoto ? "opacity-0" : "opacity-100"
               }`}
             />
-            {/* Real Photo Image */}
             <img
               src="/assets/des-ida-gner1.png"
               alt="Kanak Real Photo Portrait"
@@ -1249,49 +1203,104 @@ export function MobileHero() {
             />
           </div>
 
-          {/* Discoverable tap pill outside overflow-hidden oval so it never clips */}
-          <span className="absolute -bottom-3 left-[60%] -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-white/95 border border-black/10 shadow-sm text-[#4a3f7a] text-[11px] font-['Almarena_Neue',sans-serif] font-medium tracking-wide pointer-events-none whitespace-nowrap">
-            {showRealPhoto ? "✨ Tap for sketch" : "✨ Tap to reveal"}
-          </span>
-
-          {/* Location Stamp floating on left/bottom */}
-          <div className="absolute -left-5 sm:-left-10 bottom-3 w-[124px] sm:w-[150px] h-[132px] sm:h-[158px] drop-shadow-sm animate-gentle-float">
-            <img
-              src="/assets/union.svg"
-              alt="Stamp frame"
-              className="absolute inset-0 w-full h-full block"
-            />
-            <div className="absolute top-[13px] left-[13px] right-[13px] flex justify-between font-['Architects_Daughter'] text-[12px] sm:text-[13.5px] text-black">
-              <span>India</span>
-              <span id="mobile-live-time-display" suppressHydrationWarning className="min-w-[46px] text-right">
-                {liveTime}
-              </span>
-            </div>
-            <div className="absolute left-1/2 -translate-x-1/2 top-[30px] sm:top-[35px] w-[70px] sm:w-[86px] h-[70px] sm:h-[86px]">
-              <img
-                src="/assets/hawa-mahal.png"
-                alt="Hawa Mahal"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="absolute bottom-[9px] sm:bottom-[11px] left-0 right-0 text-center font-['Architects_Daughter'] text-[12px] sm:text-[13.5px] text-black">
-              Jaipur, Rajasthan
+          {/* Purple Unit: Tilted UI/UX Designer Badge (Bottom-Left) + Orbiting Cursor Arrow */}
+          <div
+            ref={purpleUnitRef}
+            className="collaborator-unit absolute left-[2px] sm:left-[8px] bottom-[36px] sm:bottom-[42px] z-20 flex items-center pointer-events-none"
+          >
+            <div className="rotate-[10deg] relative">
+              <div className="bg-[#8364fc] border-[2.5px] border-white rounded-[8px] shadow-[0px_4px_10px_rgba(0,0,0,0.22)] px-3.5 sm:px-4 py-1.5 flex items-center justify-center relative z-10">
+                <span className="font-['Architects_Daughter'] text-[13.5px] sm:text-[15.5px] text-white whitespace-nowrap">
+                  <TypewriterText
+                    text={TEXT_B}
+                    visibleCount={typingState.badge2Count}
+                    showCaret={typingState.badge2Caret}
+                    caretColor="bg-white"
+                  />
+                </span>
+              </div>
+              <div
+                ref={purpleCursorRef}
+                data-node-id="mobile-purple-cursor"
+                className="absolute -right-3.5 -top-3.5 w-[24px] h-[25px] sm:w-[27px] sm:h-[28px] rotate-[18deg] pointer-events-none z-20 origin-center"
+              >
+                <img
+                  src="/assets/vector1.svg"
+                  alt="Pointer arrow"
+                  className="w-full h-full block"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Pen Tool sticker floating on right/top */}
-          <div className="absolute -right-4 sm:-right-7 top-6 w-[60px] sm:w-[80px] h-[60px] sm:h-[80px] rotate-[-30deg] pointer-events-none">
-            <img
-              src="/assets/pen-tool.png"
-              alt="Pen tool"
-              className="w-full h-full object-contain drop-shadow"
-            />
+          {/* Pink Unit: Tilted Product Designer Badge (Bottom-Right) + Orbiting Cursor Arrow */}
+          <div
+            ref={pinkUnitRef}
+            className="collaborator-unit absolute right-[2px] sm:right-[8px] bottom-[8px] sm:bottom-[14px] z-20 flex items-center pointer-events-none"
+          >
+            <div className="rotate-[-11deg] relative">
+              <div className="bg-[#ee3f64] border-[2.5px] border-white rounded-[8px] shadow-[0px_4px_10px_rgba(0,0,0,0.22)] px-3.5 sm:px-4 py-1.5 flex items-center justify-center relative z-10">
+                <span className="font-['Architects_Daughter'] text-[13.5px] sm:text-[15.5px] text-white whitespace-nowrap">
+                  <TypewriterText
+                    text={TEXT_A}
+                    visibleCount={typingState.badge1Count}
+                    showCaret={typingState.badge1Caret}
+                    caretColor="bg-white"
+                  />
+                </span>
+              </div>
+              <div
+                ref={pinkCursorRef}
+                data-node-id="mobile-pink-cursor"
+                className="absolute -left-3.5 -top-3.5 w-[24px] h-[23px] sm:w-[27px] sm:h-[25px] rotate-[-105.11deg] pointer-events-none z-20 origin-center"
+              >
+                <img
+                  src="/assets/vector.svg"
+                  alt="Pointer arrow"
+                  className="w-full h-full block"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Bio Framing Card */}
-        <div className="w-full max-w-[360px] sm:max-w-[420px] relative px-6 py-5 my-1">
-          {/* Corner handles & borders */}
+        {/* 3. Left-Aligned Intro Sentence */}
+        <p
+          data-reveal
+          className="w-full text-left font-['Almarena_Neue',sans-serif] text-[15px] sm:text-[16px] leading-[1.45] text-[#222222]"
+        >
+          I design experiences that live at the edge of instinct and intention where every detail has a purpose.
+        </p>
+
+        {/* 4. Black Pill CTA Button ("Let's talk design ↗") */}
+        <div data-reveal="scale" className="w-full flex justify-center my-0.5">
+          <a
+            href="#contact"
+            className="group inline-flex items-center gap-3 h-[46px] pl-6 pr-2.5 rounded-full bg-[#111111] hover:bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.22)] transition-all duration-200 active:scale-95 no-squiggle"
+          >
+            <span className="font-['Almarena_Neue',sans-serif] font-medium text-[15px] tracking-tight">
+              Let&apos;s talk design
+            </span>
+            <span className="w-[32px] h-[32px] rounded-full bg-white/15 group-hover:bg-[#8364fc] flex items-center justify-center transition-colors duration-200">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              >
+                <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" />
+              </svg>
+            </span>
+          </a>
+        </div>
+
+        {/* 5. Framed Bio Selection Box with 4 Corner Drag Handles */}
+        <div data-reveal="scale" className="w-full max-w-[360px] sm:max-w-[420px] relative px-6 py-5 my-1">
           <div className="absolute left-0 top-0 w-[14px] h-[14px] bg-[#d9d9d9] border-[1.6px] border-black" />
           <div className="absolute right-0 top-0 w-[14px] h-[14px] bg-[#d9d9d9] border-[1.6px] border-black" />
           <div className="absolute left-[14px] right-[14px] top-[6.2px] h-[1.6px] bg-black" />
@@ -1312,19 +1321,29 @@ export function MobileHero() {
             />
           </p>
         </div>
+      </div>
 
-        {/* Scroll Down Interactive Cue */}
-        <a
-          href="#work"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full hover:bg-black/[0.04] active:scale-95 transition-all no-squiggle"
-        >
-          <span className="font-['Almarena_Neue',sans-serif] font-normal text-[14px] text-black">
-            Scroll Down
-          </span>
-          <div className="w-4 h-4 flex items-center justify-center animate-gentle-float">
-            <img src="/assets/arrow-1.svg" alt="" className="w-4 rotate-90 block" />
-          </div>
-        </a>
+      {/* 6. Full-Width Tilted Discipline Marquee Ribbon */}
+      <div
+        className="w-[calc(100%+48px)] -mx-6 mt-7 mb-2 py-2.5 overflow-hidden -rotate-[4deg] select-none pointer-events-none"
+        aria-hidden="true"
+      >
+        <div className="animate-marquee flex items-center gap-5 font-['Architects_Daughter'] text-[18px] sm:text-[21px] text-[#8364fc] tracking-wide whitespace-nowrap">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center gap-5 pr-5">
+              <span>Product Design</span>
+              <span className="text-[14px]">◆</span>
+              <span>UX Research</span>
+              <span className="text-[14px]">◆</span>
+              <span>Design Systems</span>
+              <span className="text-[14px]">◆</span>
+              <span>User Flows</span>
+              <span className="text-[14px]">◆</span>
+              <span>Prototyping</span>
+              <span className="text-[14px]">◆</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

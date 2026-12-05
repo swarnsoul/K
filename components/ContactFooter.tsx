@@ -326,31 +326,68 @@ export function MobileContactFooter() {
   return (
     <footer
       id="contact"
-      className="relative w-full bg-transparent border-b border-black flex flex-col items-center pt-12 sm:pt-16"
+      className="relative w-full bg-transparent pt-6 sm:pt-10 pb-0 flex flex-col items-center"
     >
-      {/* ─── 1. CONTACT FORM SCALLOPED CARD ─── */}
-      <div className="w-full px-3 sm:px-6 flex justify-center mb-10 sm:mb-14 overflow-visible">
-        <div
-          data-reveal="scale"
-          className="w-full max-w-[376px] sm:max-w-[440px] relative shrink-0 overflow-visible py-10 px-7 sm:px-11"
-          data-cursor-key="contact-card"
-        >
-          {/* Green scalloped SVG card background stretched cleanly */}
+      {/* Solid Purple Rounded-Top Footer Shell wrapping the nested Mint Contact Card */}
+      <div className="w-full max-w-[520px] bg-[#8364fc] rounded-t-[32px] pt-8 sm:pt-10 px-4 sm:px-6 pb-8 sm:pb-10 flex flex-col items-center">
+        {/* 1. White Signature Logo */}
+        <div data-reveal="scale" className="w-[152px] sm:w-[180px] h-[72px] sm:h-[84px] mb-2">
           <img
-            src="/assets/union-2.svg"
-            alt="Contact card background"
-            className="absolute inset-0 w-full h-full block pointer-events-none select-none object-fill"
+            src="/assets/logo-vectorized-white.svg"
+            alt="Kanak artistic signature logo"
+            className="w-full h-full object-contain block pointer-events-none select-none"
             draggable={false}
           />
+        </div>
 
-          {/* Card Content Overlay */}
-          <div className="relative z-10 flex flex-col justify-center">
+        {/* 2. White Bio Tagline */}
+        <p
+          data-reveal
+          className="font-['Almarena_Neue'] font-normal text-[14px] sm:text-[15.5px] leading-[1.45] text-center text-white max-w-[300px] mb-5 select-none"
+        >
+          Blending strategy, creativity, and user empathy into every experience I design.
+        </p>
+
+        {/* 3. Full-Width Download Resume Button */}
+        <a
+          id="resume"
+          href="/Kanak-Resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-reveal="scale"
+          className="w-full max-w-[356px] h-[46px] bg-white hover:bg-black border border-black hover:border-white rounded-full shadow-[0px_4px_12px_rgba(0,0,0,0.22)] flex items-center justify-center font-['Almarena_Neue'] font-semibold text-[16px] text-black hover:text-white transition-all duration-200 cursor-pointer no-squiggle select-none active:scale-95 mb-6"
+          data-cursor-key="contact-resume-btn"
+        >
+          Download resume
+        </a>
+
+        {/* 4. Nested Mint-Green Scalloped Contact Card (8-arch Boolean Union top + rounded bottom matching Figma PDF) */}
+        <div
+          data-reveal="scale"
+          className="w-full max-w-[356px] sm:max-w-[376px] relative pt-[12px]"
+          data-cursor-key="contact-card"
+        >
+          {/* 8 Smooth Overlapping Circular Arches (Figma Boolean Union style top scallop) */}
+          <div
+            className="w-full flex items-center justify-between -mb-[24px] px-[2px] pointer-events-none select-none"
+            aria-hidden="true"
+          >
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex-1 aspect-square rounded-full bg-[#c2f2d2] -mx-[3px]"
+              />
+            ))}
+          </div>
+
+          {/* Straight-Sided + Rounded-Bottom Mint Card Surface */}
+          <div className="relative z-10 bg-[#c2f2d2] rounded-b-[26px] rounded-t-[10px] px-5 sm:px-6 pt-6 pb-7">
             {isSubmitted ? (
-              <div className="w-full py-12 flex flex-col items-center justify-center text-center">
-                <div className="w-[54px] h-[54px] rounded-full bg-[#1fad4e]/15 border border-[#1fad4e]/35 flex items-center justify-center mb-3">
+              <div className="w-full py-10 flex flex-col items-center justify-center text-center">
+                <div className="w-[52px] h-[52px] rounded-full bg-[#1fad4e]/15 border border-[#1fad4e]/35 flex items-center justify-center mb-3">
                   <svg
-                    width="26"
-                    height="26"
+                    width="24"
+                    height="24"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="#1fad4e"
@@ -361,16 +398,16 @@ export function MobileContactFooter() {
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
-                <h3 className="font-['Architects_Daughter'] text-[30px] leading-snug text-black mb-2">
+                <h3 className="font-['Architects_Daughter'] text-[28px] leading-snug text-black mb-1.5">
                   Thanks!
                 </h3>
-                <p className="font-['Almarena_Neue'] text-[16px] leading-[24px] text-black/80 max-w-[280px] mb-6">
+                <p className="font-['Almarena_Neue'] text-[15px] leading-[22px] text-black/80 max-w-[260px] mb-5">
                   The form was submitted successfully.
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsSubmitted(false)}
-                  className="px-5 h-[44px] bg-[#c2f2d2] hover:bg-[#1fad4e] border-[0.5px] border-[#1fad4e] rounded-full shadow-[0px_3px_8px_rgba(0,0,0,0.2)] flex items-center justify-center font-['Almarena_Neue'] font-semibold text-[15px] text-[#157a37] hover:text-white transition-all duration-200 cursor-pointer select-none active:scale-95"
+                  className="px-5 h-[42px] bg-[#b4edd0] hover:bg-[#1fad4e] border border-[#1fad4e]/50 rounded-full flex items-center justify-center font-['Almarena_Neue'] font-semibold text-[14.5px] text-[#157a37] hover:text-white transition-all duration-200 cursor-pointer active:scale-95"
                   data-cursor-key="contact-send-btn"
                 >
                   Send another message
@@ -378,14 +415,10 @@ export function MobileContactFooter() {
               </div>
             ) : (
               <>
-                {/* Card Headline */}
-                <div className="text-center select-none mb-4 px-2">
-                  <h3 className="font-['Architects_Daughter'] text-[21px] sm:text-[25px] leading-[1.3] text-black">
-                    Let&apos;s create something remarkable together.
-                  </h3>
-                </div>
+                <h3 className="font-['Almarena_Neue'] font-normal text-[13.5px] sm:text-[14px] leading-[1.35] text-[#22442e] max-w-[240px] mb-4 select-none">
+                  Let&apos;s create something remarkable together.
+                </h3>
 
-                {/* Form Fields */}
                 <form
                   ref={formRef}
                   action="https://formspree.io/f/mzerwzko"
@@ -394,60 +427,51 @@ export function MobileContactFooter() {
                     e.preventDefault();
                     handleSend();
                   }}
-                  className="w-full flex flex-col gap-3"
+                  className="w-full flex flex-col gap-2.5"
                 >
-                  <div className="w-full group border-b border-black/25 focus-within:border-[#1fad4e] transition-colors">
-                    <input
-                      type="text"
-                      name="name"
-                      required
-                      placeholder="Name"
-                      className="w-full min-h-[42px] bg-transparent border-none outline-none font-['Almarena_Neue'] text-[16px] text-[#0f2918] placeholder-[#4a6b54] p-0"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="Name"
+                    className="w-full h-[38px] px-3.5 rounded-[9px] bg-[#d6f8e2] border border-black/[0.06] focus:border-[#1fad4e] focus:bg-[#e5fbec] outline-none font-['Almarena_Neue'] text-[14px] text-[#112e1b] placeholder-[#5e806a] transition-colors"
+                  />
 
-                  <div className="w-full group border-b border-black/25 focus-within:border-[#1fad4e] transition-colors">
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      placeholder="Email"
-                      className="w-full min-h-[42px] bg-transparent border-none outline-none font-['Almarena_Neue'] text-[16px] text-[#0f2918] placeholder-[#4a6b54] p-0"
-                    />
-                  </div>
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="Email"
+                    className="w-full h-[38px] px-3.5 rounded-[9px] bg-[#d6f8e2] border border-black/[0.06] focus:border-[#1fad4e] focus:bg-[#e5fbec] outline-none font-['Almarena_Neue'] text-[14px] text-[#112e1b] placeholder-[#5e806a] transition-colors"
+                  />
 
-                  <div className="w-full group border-b border-black/25 focus-within:border-[#1fad4e] transition-colors">
-                    <input
-                      type="text"
-                      name="subject"
-                      placeholder="Subject"
-                      className="w-full min-h-[42px] bg-transparent border-none outline-none font-['Almarena_Neue'] text-[16px] text-[#0f2918] placeholder-[#4a6b54] p-0"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    name="subject"
+                    placeholder="Subject"
+                    className="w-full h-[38px] px-3.5 rounded-[9px] bg-[#d6f8e2] border border-black/[0.06] focus:border-[#1fad4e] focus:bg-[#e5fbec] outline-none font-['Almarena_Neue'] text-[14px] text-[#112e1b] placeholder-[#5e806a] transition-colors"
+                  />
 
-                  <div className="w-full group border-b border-black/25 focus-within:border-[#1fad4e] transition-colors">
-                    <input
-                      type="text"
-                      name="message"
-                      required
-                      placeholder="Message"
-                      className="w-full min-h-[44px] bg-transparent border-none outline-none font-['Almarena_Neue'] text-[16px] text-[#0f2918] placeholder-[#4a6b54] p-0 pb-1"
-                    />
-                  </div>
+                  <textarea
+                    name="message"
+                    required
+                    placeholder="Message"
+                    rows={4}
+                    className="w-full h-[96px] p-3.5 rounded-[9px] bg-[#d6f8e2] border border-black/[0.06] focus:border-[#1fad4e] focus:bg-[#e5fbec] outline-none font-['Almarena_Neue'] text-[14px] text-[#112e1b] placeholder-[#5e806a] resize-none transition-colors"
+                  />
 
                   {errorMessage && (
-                    <p className="text-center text-[13.5px] text-red-700 font-['Almarena_Neue']">
+                    <p className="text-center text-[13px] text-red-700 font-['Almarena_Neue']">
                       {errorMessage}
                     </p>
                   )}
 
-                  {/* Send Button */}
                   <div className="flex justify-center mt-2">
                     <button
                       type="button"
                       onClick={handleSend}
                       disabled={isSubmitting}
-                      className="w-full max-w-[220px] h-[46px] bg-[#c2f2d2] hover:bg-[#1fad4e] disabled:opacity-60 border-[0.5px] border-[#1fad4e] hover:border-[#c2f2d2] rounded-full shadow-[0px_3px_8px_rgba(0,0,0,0.22)] flex items-center justify-center font-['Almarena_Neue'] font-semibold text-[17px] text-[#157a37] hover:text-white transition-all duration-200 cursor-pointer select-none active:scale-95"
+                      className="w-[152px] h-[36px] bg-[#b4e8cb] hover:bg-[#1fad4e] disabled:opacity-60 border border-[#6ca886] hover:border-[#c2f2d2] rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.12)] flex items-center justify-center font-['Almarena_Neue'] font-medium text-[14.5px] text-[#174d29] hover:text-white transition-all duration-200 cursor-pointer select-none active:scale-95"
                       data-cursor-key="contact-send-btn"
                     >
                       {isSubmitting ? "Sending..." : "Send"}
@@ -457,49 +481,7 @@ export function MobileContactFooter() {
               </>
             )}
           </div>
-
-          {/* Decorative Pen Tool - Floating smoothly */}
-          <div className="absolute right-0 sm:right-2 -top-4 sm:-top-5 w-[64px] sm:w-[76px] h-[64px] sm:h-[76px] pointer-events-none select-none z-20 animate-gentle-float">
-            <div className="w-full h-full rotate-[-100deg]">
-              <img
-                src="/assets/pen-tool.png"
-                alt="Pen tool illustration"
-                className="w-full h-full object-contain pointer-events-none"
-                draggable={false}
-              />
-            </div>
-          </div>
         </div>
-      </div>
-
-      {/* ─── 2. PURPLE FOOTER CONTAINER (Mobile & Tablet) ─── */}
-      <div className="w-full bg-[#8364fc] rounded-t-[32px] sm:rounded-t-[40px] px-6 sm:px-8 py-10 sm:py-14 flex flex-col items-center text-center gap-6 text-white overflow-hidden">
-        {/* Devanagari "Kanak" Logo in White */}
-        <div className="w-[210px] sm:w-[250px] h-[105px] sm:h-[125px] relative shrink-0">
-          <img
-            src="/assets/logo-vectorized-white.svg"
-            alt="Kanak artistic signature logo"
-            className="w-full h-full object-contain block pointer-events-none select-none"
-            draggable={false}
-          />
-        </div>
-
-        {/* Bio statement */}
-        <p className="font-['Almarena_Neue'] text-[16.5px] sm:text-[18.5px] leading-[27px] text-white/95 max-w-[350px] select-none">
-          Blending strategy, creativity, and user empathy into every experience I design.
-        </p>
-
-        {/* Download resume button */}
-        <a
-          id="resume"
-          href="/Kanak-Resume.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full max-w-[320px] h-[48px] bg-white hover:bg-black border-[0.5px] border-black hover:border-white rounded-full shadow-[0px_4px_12px_rgba(0,0,0,0.22)] flex items-center justify-center font-['Almarena_Neue'] font-semibold text-[17px] text-black hover:text-white transition-all duration-200 cursor-pointer no-squiggle select-none active:scale-[0.98]"
-          data-cursor-key="contact-resume-btn"
-        >
-          Download resume
-        </a>
       </div>
     </footer>
   );

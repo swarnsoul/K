@@ -985,108 +985,91 @@ function MobileProjectFolderCard({ project }: { project: ProjectItem }) {
     return () => obs.disconnect();
   }, []);
 
-  // Theme colors per card so the custom responsive folder tab never stretches SVG borders
+  // Exact Figma Projects — Mobile folder colors (nodes 858:961, 858:976, 858:991)
   const folderTheme =
     project.id === "cirqell"
-      ? { tabBg: "#b09dfb", frameBg: "#d6ccff", border: "#8364fc", ctaBg: "#8364fc", ctaText: "#ffffff" }
+      ? { shell: "#c1b4fb", innerBg: "#f2eeff", border: "#8364fc", titleColor: "#7e5cf6" }
       : project.id === "influcrush"
-      ? { tabBg: "#ff97ad", frameBg: "#ffd1dc", border: "#ee3f64", ctaBg: "#ee3f64", ctaText: "#ffffff" }
-      : { tabBg: "#ffe183", frameBg: "#ffefc1", border: "#e2a23b", ctaBg: "#d4845a", ctaText: "#ffffff" };
+      ? { shell: "#ff97ad", innerBg: "#ffeef3", border: "#ee3f64", titleColor: "#ee3f64" }
+      : { shell: "#fce28b", innerBg: "#fdf7e7", border: "#d4845a", titleColor: "#cf7e54" };
 
   const content = (
     <div
       ref={cardRef}
       data-reveal="scale"
-      className="group relative w-full max-w-[440px] sm:max-w-[500px] mx-auto select-none bg-transparent shrink-0 transition-transform duration-200 active:scale-[0.985]"
+      className="group relative w-full max-w-[390px] sm:max-w-[440px] mx-auto select-none bg-transparent shrink-0 transition-transform duration-200 active:scale-[0.985]"
       data-node-id={`mobile-card-${project.id}`}
     >
-      {/* 1. Crisp Folder Tab Strip (aligned right/left matching folderInverted) */}
-      <div
-        className={`flex w-full px-5 ${
-          project.folderInverted ? "justify-end" : "justify-start"
+      {/* 1. Figma Curved Folder Tab Silhouette */}
+      <svg
+        viewBox="0 0 390 48"
+        preserveAspectRatio="none"
+        className={`w-full h-[38px] sm:h-[42px] block ${
+          project.folderInverted ? "" : "-scale-x-100"
         }`}
+        aria-hidden="true"
       >
-        <div
-          className="h-[26px] w-[142px] sm:w-[164px] rounded-t-[14px] border-t-[1.5px] border-x-[1.5px] flex items-center justify-center relative z-10"
-          style={{
-            backgroundColor: folderTheme.frameBg,
-            borderColor: folderTheme.border,
-          }}
-        >
-          <span
-            className="w-8 h-[3px] rounded-full opacity-40"
-            style={{ backgroundColor: folderTheme.border }}
-          />
-        </div>
-      </div>
+        <path
+          d="M0 48V24C0 10.7452 10.7452 0 24 0H148C163 0 172 10 178 21C183.5 31 192 34 206 34H364C378.359 34 390 40.268 390 48H0Z"
+          fill={folderTheme.shell}
+        />
+      </svg>
 
       {/* 2. Outer Folder Frame */}
       <div
-        className="relative w-full rounded-[22px] sm:rounded-[26px] border-[1.5px] p-2.5 sm:p-3 shadow-[0_12px_30px_rgba(0,0,0,0.10)] -mt-[1.5px]"
-        style={{
-          backgroundColor: folderTheme.frameBg,
-          borderColor: folderTheme.border,
-        }}
+        className="relative w-full rounded-b-[26px] px-3 pb-3 pt-1 shadow-[0_14px_32px_rgba(0,0,0,0.12)] -mt-[1px]"
+        style={{ backgroundColor: folderTheme.shell }}
       >
-        {/* 3. Inner Light Banner Card (clean 2-zone vertical layout: Text on top, Showcase on bottom) */}
+        {/* 3. Inner Light Banner Card matching Figma (858:963 / 858:978 / 858:993) */}
         <div
-          className="relative w-full rounded-[16px] sm:rounded-[20px] overflow-hidden flex flex-col justify-between min-h-[430px] sm:min-h-[465px]"
-          style={{ backgroundColor: project.bannerBg, isolation: "isolate" }}
+          className="relative w-full rounded-[20px] overflow-hidden flex flex-col justify-between min-h-[455px] sm:min-h-[495px]"
+          style={{ backgroundColor: folderTheme.innerBg, isolation: "isolate" }}
         >
-          {/* Top Content Zone (100% clear of phone mockup) */}
-          <div className="relative z-10 p-5 sm:p-6 pb-3 flex flex-col items-start gap-2.5 pointer-events-none select-none">
-            <div className="w-full flex items-center justify-between gap-2">
-              <div
-                className={`border border-solid ${project.tagBorderColor} h-[29px] rounded-full px-3 flex items-center justify-center gap-1.5 shrink-0 bg-white/40 backdrop-blur-xs`}
-              >
-                <div className="w-4 h-4 relative shrink-0">
-                  <img
-                    src={project.tagSproutSvg}
-                    alt=""
-                    className="block w-full h-full object-contain shrink-0"
-                  />
-                </div>
-                <span
-                  className={`font-['Inter'] font-medium text-[12px] sm:text-[13px] whitespace-nowrap ${project.tagColor}`}
-                >
-                  {project.tag}
-                </span>
+          {/* Top Introduction Zone */}
+          <div className="relative z-10 p-5 sm:p-6 pb-2 flex flex-col items-start gap-3 pointer-events-none select-none">
+            <div
+              className={`border border-solid ${project.tagBorderColor} h-[30px] rounded-full px-3 flex items-center justify-center gap-1.5 shrink-0 bg-white/45`}
+            >
+              <div className="w-4 h-4 relative shrink-0">
+                <img
+                  src={project.tagSproutSvg}
+                  alt=""
+                  className="block w-full h-full object-contain shrink-0"
+                />
               </div>
-
-              {project.href ? (
-                <span
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11.5px] font-['Almarena_Neue',sans-serif] font-semibold shadow-xs transition-transform duration-300 group-hover:translate-x-0.5"
-                  style={{
-                    backgroundColor: folderTheme.ctaBg,
-                    color: folderTheme.ctaText,
-                  }}
-                >
-                  Case Study ↗
-                </span>
-              ) : (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-['Almarena_Neue',sans-serif] font-semibold bg-[#d4845a]/15 text-[#b56338]">
-                  In Progress
-                </span>
-              )}
+              <span
+                className={`font-['Inter'] font-medium text-[12.5px] whitespace-nowrap ${project.tagColor}`}
+              >
+                {project.tag}
+              </span>
             </div>
 
-            {/* Project Name */}
+            {/* Project Title */}
             <h3
-              className={`font-['Inter'] ${project.nameWeight} text-[36px] sm:text-[44px] leading-[1.05] ${project.nameColor} tracking-tight mt-1`}
+              className="font-['Inter'] font-black text-[38px] sm:text-[44px] leading-[1.02] tracking-tight mt-2"
+              style={{ color: folderTheme.titleColor }}
             >
-              {project.name}
+              {project.id === "ecommerce" ? (
+                <>
+                  COMING
+                  <br />
+                  SOON
+                </>
+              ) : (
+                project.name
+              )}
             </h3>
 
-            {/* Description Text (unobstructed!) */}
+            {/* Description */}
             <p
-              className={`font-['Inter'] font-normal text-[14px] sm:text-[15px] leading-[22px] ${project.descriptionColor} opacity-90`}
+              className={`font-['Inter'] font-normal text-[13.5px] sm:text-[14.5px] leading-[1.45] ${project.descriptionColor} opacity-90`}
             >
               {project.description}
             </p>
           </div>
 
-          {/* Bottom Showcase Stage: Animated Waves + Phone Mockup */}
-          <div className="relative w-full h-[225px] sm:h-[250px] mt-auto overflow-hidden flex items-end justify-center">
+          {/* Bottom Showcase Stage: Animated Waves + Centered Phone Mockup */}
+          <div className="relative w-full h-[250px] sm:h-[280px] mt-auto overflow-hidden flex items-end justify-center">
             {/* Animated wave layers covering bottom edge-to-edge */}
             <div
               className="absolute pointer-events-none select-none z-[1]"
@@ -1094,7 +1077,7 @@ function MobileProjectFolderCard({ project }: { project: ProjectItem }) {
                 left: "-6%",
                 bottom: "-10px",
                 width: "112%",
-                height: "205px",
+                height: "230px",
               }}
               aria-hidden="true"
             >
@@ -1145,16 +1128,16 @@ function MobileProjectFolderCard({ project }: { project: ProjectItem }) {
               </div>
             </div>
 
-            {/* Phone Mockup centered cleanly over waves */}
+            {/* Tilted Phone Mockup centered cleanly over waves */}
             {project.phoneImage && (
               <div
-                className="relative z-20 w-[180px] sm:w-[210px] h-[215px] sm:h-[240px] translate-y-3 group-hover:translate-y-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none select-none"
+                className="relative z-20 w-[186px] sm:w-[210px] h-[238px] sm:h-[268px] translate-y-2 group-hover:-translate-y-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none select-none"
                 aria-hidden="true"
               >
                 <img
                   src={project.phoneImage}
                   alt={project.title}
-                  className="block w-full h-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.28)]"
+                  className="block w-full h-full object-contain object-bottom drop-shadow-[0_14px_24px_rgba(0,0,0,0.28)]"
                   draggable={false}
                 />
               </div>
@@ -1176,150 +1159,31 @@ function MobileProjectFolderCard({ project }: { project: ProjectItem }) {
   return content;
 }
 
-// ─── Mode B: Normal Flow + Single Sticky Frames Container ──────────────────────
+// ─── Mode B: Mobile Figma Layout + Sticky Stacking Frames ────────────────────
 function ModeBProjects() {
-  const disciplines = [
-    "Product Design",
-    "UX Research",
-    "Design Systems",
-    "User Flows",
-    "Prototyping",
-  ];
-
-  const sectionRef = useRef<HTMLElement>(null);
-  const tagUnitRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const T = PERIOD_MOBILE;
-    const startTime = performance.now() - restTimeOffset(T) * 1000;
-    let rafId = 0;
-    let isVisible = false;
-
-    const loop = () => {
-      if (!isVisible) {
-        rafId = 0;
-        return;
-      }
-      if (tagUnitRef.current) {
-        const isTablet = window.innerWidth >= 768;
-        const scale = isTablet ? 0.35 : 0.22;
-
-        const elapsed = (performance.now() - startTime) / 1000;
-        const s = 0.5 - 0.5 * Math.cos((2 * Math.PI * elapsed) / T);
-        const { dx, dy } = getTagArcPoint(s);
-        tagUnitRef.current.style.transform = `translate3d(${(dx * scale).toFixed(2)}px,${(dy * scale).toFixed(2)}px,0)`;
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          isVisible = entry.isIntersecting;
-          if (isVisible) {
-            if (!rafId) rafId = requestAnimationFrame(loop);
-          } else if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-          }
-        }
-      },
-      { rootMargin: "100px 0px" }
-    );
-
-    if (sectionRef.current) observer.observe(sectionRef.current);
-
-    return () => {
-      observer.disconnect();
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
-
   return (
     <section
-      ref={sectionRef}
       id="work"
-      className="relative w-full bg-transparent border-t border-b border-black py-10 sm:py-12 px-4 sm:px-6 md:px-8 select-none"
+      className="relative w-full bg-transparent pt-6 sm:pt-8 pb-10 px-4 sm:px-6 md:px-8 select-none"
       data-node-id="mode-b-section"
     >
-      <div className="max-w-[800px] mx-auto flex flex-col gap-7 sm:gap-8">
-        {/* 1. Heading Card */}
-        <div
-          data-reveal
-          className="relative w-full bg-[#8364fc] border border-solid border-white rounded-[16px] shadow-[0px_6px_18px_rgba(131,100,252,0.28)] p-5 sm:p-7"
-        >
-          <h2 className="font-['Architects_Daughter'] text-[clamp(23px,5vw,30px)] leading-tight text-white select-none not-italic">
-            Projects that shaped my thinking
+      <div className="max-w-[460px] mx-auto flex flex-col gap-6 sm:gap-7">
+        {/* 1. Editorial Section Heading (Figma PDF layout) */}
+        <div data-reveal="left" className="w-full px-1 flex flex-col gap-2">
+          <h2 className="font-['Architects_Daughter'] text-[31px] sm:text-[36px] leading-[1.16] text-black select-none not-italic">
+            Projects that shaped
+            <br />
+            my thinking
           </h2>
-          <p className="font-['Inter'] font-normal text-[14.5px] sm:text-[15px] leading-relaxed text-white/95 mt-2 select-none not-italic">
+          <p className="font-['Almarena_Neue',sans-serif] font-normal text-[13.5px] sm:text-[14.5px] leading-[1.45] text-[#4a4a4a] select-none not-italic max-w-[360px]">
             Each project challenged me to learn, iterate, and design with greater intention.
           </p>
-
-          {/* Cursor Tag */}
-          <div
-            ref={tagUnitRef}
-            className="absolute -right-1 -bottom-2.5 size-[28px] pointer-events-none z-20 will-change-transform"
-            data-node-id="mobile-tag"
-          >
-            <div className="relative size-[28px] -scale-x-100 origin-center pointer-events-none">
-              <img
-                src="/assets/projects/project-tag-drop-figma.svg"
-                alt="Card cursor tag"
-                className="absolute -left-[3px] top-0 w-[34px] h-[34px] max-w-none block pointer-events-none"
-              />
-            </div>
-          </div>
         </div>
 
-        {/* 2. Bio Box with framing corners */}
-        <div data-reveal className="w-full max-w-[440px] mx-auto relative px-6 py-5">
-          <div className="absolute left-0 top-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
-          <div className="absolute right-0 top-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
-          <div className="absolute left-[15px] right-[15px] top-[6.8px] h-[1.6px] bg-black" />
-
-          <div className="absolute left-[6.8px] top-[15px] bottom-[15px] w-[1.6px] bg-black" />
-          <div className="absolute right-[6.8px] top-[15px] bottom-[15px] w-[1.6px] bg-black" />
-
-          <div className="absolute left-0 bottom-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
-          <div className="absolute right-0 bottom-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
-          <div className="absolute left-[15px] right-[15px] bottom-[6.8px] h-[1.6px] bg-black" />
-
-          <p className="font-['Inter'] font-normal text-[15.5px] sm:text-[18px] leading-[27px] sm:leading-[30px] text-[#555555] not-italic">
-            I design brands, products, and digital experiences. From the first sketch to the final pixel, everything in between.
-          </p>
-        </div>
-
-        {/* 3. Skills List (editorial numbered list) */}
-        <div className="w-full max-w-[440px] mx-auto flex flex-col mb-2">
-          {disciplines.map((item, idx) => (
-            <div
-              key={idx}
-              data-reveal
-              data-reveal-delay={((idx % 5) + 1).toString()}
-              className="flex items-center justify-between min-h-[46px] border-b border-[#8364fc]/25 px-1"
-            >
-              <span className="font-['Inter'] font-medium text-[15.5px] sm:text-[17px] text-[#8364fc]">
-                {item}
-              </span>
-              <span className="font-mono text-[11px] text-[#8364fc]/60">
-                0{idx + 1}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* 4. Stacking Frames Container (All frames inside this one sticky container) */}
+        {/* 2. Stacking Frames Container (Desktop Mode A sticky stacking behavior) */}
         <div
           className="w-full flex flex-col gap-0 relative"
-          style={{ paddingBottom: "16px" }}
+          style={{ paddingBottom: "12px" }}
           data-node-id="mode-b-frames-container"
         >
           {PROJECTS_DATA.map((project, idx) => {
@@ -1329,8 +1193,8 @@ function ModeBProjects() {
                 key={project.id}
                 className="sticky w-full bg-transparent"
                 style={{
-                  top: `${78 + idx * 8}px`,
-                  marginBottom: isLast ? 0 : "24px",
+                  top: `${72 + idx * 42}px`,
+                  marginBottom: isLast ? 0 : "22px",
                   zIndex: 10 + idx,
                 }}
                 data-node-id={`mobile-project-frame-${project.id}`}

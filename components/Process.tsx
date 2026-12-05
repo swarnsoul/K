@@ -790,10 +790,11 @@ const STEP_FOLDER_COLORS = [
 ];
 
 export function MobileProcess() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const outerRef = useRef<HTMLDivElement>(null);
   const mobileTagRef = useRef<HTMLDivElement>(null);
   const touchStartXRef = useRef<number | null>(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [manualOverride, setManualOverride] = useState(false);
 
   useEffect(() => {
     if (
@@ -841,7 +842,7 @@ export function MobileProcess() {
       { rootMargin: "100px 0px" }
     );
 
-    if (sectionRef.current) observer.observe(sectionRef.current);
+    if (outerRef.current) observer.observe(outerRef.current);
 
     return () => {
       observer.disconnect();
@@ -849,8 +850,31 @@ export function MobileProcess() {
     };
   }, []);
 
-  const currentStep = PROCESS_STEPS[activeStep];
-  const currentTheme = STEP_FOLDER_COLORS[activeStep];
+  // Scroll-driven step switching mirroring DesktopProcess
+  useEffect(() => {
+    const outer = outerRef.current;
+    if (!outer) return;
+
+    const handleScroll = () => {
+      if (manualOverride) return;
+      const rect = outer.getBoundingClientRect();
+      const scrolled = -rect.top + 80;
+      const totalScrollable = outer.offsetHeight - window.innerHeight * 0.85;
+      if (totalScrollable <= 0) return;
+      const progress = Math.max(0, Math.min(0.999, scrolled / totalScrollable));
+      const rawStep = Math.floor(progress * TOTAL_STEPS);
+      setActiveStep(Math.min(TOTAL_STEPS - 1, Math.max(0, rawStep)));
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [manualOverride]);
+
+  const selectStep = (idx: number) => {
+    setManualOverride(true);
+    setActiveStep(idx);
+  };
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0].clientX;
@@ -859,7 +883,8 @@ export function MobileProcess() {
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartXRef.current === null) return;
     const diff = touchStartXRef.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) {
+    if (Math.abs(diff) > 36) {
+      setManualOverride(true);
       if (diff > 0) {
         setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length);
       } else {
@@ -871,165 +896,197 @@ export function MobileProcess() {
 
   return (
     <section
-      ref={sectionRef}
-      className="relative w-full bg-white py-10 sm:py-12 px-4 sm:px-6 md:px-8 flex flex-col items-center overflow-hidden"
+      ref={outerRef}
+      id="process"
+      className="relative w-full bg-white min-h-[175vh] select-none"
     >
-      {/* Dotted background */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(circle, #c8bfe7 1.5px, transparent 1.5px)",
-          backgroundSize: "24px 24px",
-          opacity: 0.45,
-          zIndex: 0,
-        }}
-      />
-
-      <div className="relative z-10 w-full max-w-[700px] flex flex-col gap-6 sm:gap-7">
-        {/* Heading */}
-        <TypewriterHeading
-          className="font-['Architects_Daughter'] text-[25px] sm:text-[31px] md:text-[36px] leading-[1.32] text-black"
-          isMobile={true}
+      {/* Sticky mobile showcase matching desktop scroll transitions */}
+      <div className="sticky top-[62px] w-full py-8 sm:py-10 px-4 sm:px-6 flex flex-col items-center overflow-x-clip">
+        {/* Dotted background */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: "radial-gradient(circle, #c8bfe7 1.5px, transparent 1.5px)",
+            backgroundSize: "24px 24px",
+            opacity: 0.45,
+            zIndex: 0,
+          }}
         />
 
-        {/* Badge with animated cursor tail */}
-        <div data-reveal className="relative self-start">
+        <div className="relative z-10 w-full max-w-[460px] flex flex-col gap-4 sm:gap-5">
+          {/* 1. Typewriter Heading (Desktop color-split & blinking caret parity) */}
+          <TypewriterHeading
+            className="font-['Architects_Daughter'] text-[22px] sm:text-[26px] leading-[1.34] text-black"
+            isMobile={true}
+          />
+
+          {/* 2. Purple Speech Badge + Orbiting Tail */}
+          <div data-reveal className="relative self-start mt-1">
+            <div
+              className="px-3.5 py-2 text-white font-['Architects_Daughter'] text-[16px] sm:text-[18px]"
+              style={{
+                backgroundColor: BRAND_PURPLE,
+                borderRadius: 6,
+                border: "0.75px solid white",
+                boxShadow: "0px 3px 8px rgba(131,100,252,0.28)",
+              }}
+            >
+              Common steps for most projects
+            </div>
+            <div
+              ref={mobileTagRef}
+              className="absolute -left-2 -bottom-2.5 w-[22px] h-[22px] pointer-events-none z-10 will-change-transform"
+              aria-hidden
+            >
+              <img
+                src="/assets/process-speech-tail.svg"
+                alt=""
+                className="w-full h-full block"
+              />
+            </div>
+          </div>
+
+          {/* 3. Figma Top-Down Girl Holding Interactive Colored Folder Stage */}
           <div
-            className="px-4 py-2 text-white font-['Architects_Daughter'] text-[17px] sm:text-[20px]"
-            style={{
-              backgroundColor: BRAND_PURPLE,
-              borderRadius: 8,
-              border: "0.75px solid white",
-              boxShadow: "0px 3px 8px rgba(131,100,252,0.28)",
+            data-reveal="scale"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onClick={() => selectStep((activeStep + 1) % PROCESS_STEPS.length)}
+            className="relative w-full aspect-[655/610] mt-1 cursor-pointer"
+            role="button"
+            tabIndex={0}
+            aria-label={`Process step ${activeStep + 1} of ${PROCESS_STEPS.length}: ${PROCESS_STEPS[activeStep].title}. Tap or swipe for next step.`}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                selectStep((activeStep + 1) % PROCESS_STEPS.length);
+              }
             }}
           >
-            Common steps for most projects
-          </div>
-          <div
-            ref={mobileTagRef}
-            className="absolute -left-2 -bottom-2.5 w-[22px] h-[22px] pointer-events-none z-10 will-change-transform"
-            aria-hidden
-          >
-            <img
-              src="/assets/process-speech-tail.svg"
-              alt=""
-              className="w-full h-full block"
-            />
-          </div>
-        </div>
+            {/* Floor Shadow Ellipse */}
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: "7.2%",
+                top: "61.5%",
+                width: "51.1%",
+                height: "38.5%",
+                zIndex: 1,
+              }}
+              aria-hidden
+            >
+              <img src="/assets/process-shadow.svg" alt="" className="w-full h-full block" />
+            </div>
 
-        {/* Interactive Step Pills (with Short Labels) */}
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {PROCESS_STEPS.map((step, idx) => {
-            const isActive = activeStep === idx;
-            return (
+            {/* Girl Body Top-Down Photo */}
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: "0%",
+                top: "0%",
+                width: "50.9%",
+                height: "91.2%",
+                zIndex: 2,
+              }}
+            >
+              <img
+                src="/assets/process-girl-body.png"
+                alt="Kanak holding project folder"
+                className="w-full h-full block object-contain"
+              />
+            </div>
+
+            {/* Active Colored Folder with Tilted Copy (300ms crossfade like Desktop) */}
+            <div
+              className="absolute"
+              style={{
+                left: "39.5%",
+                top: "22.4%",
+                width: "58.6%",
+                height: "52.3%",
+                zIndex: 3,
+              }}
+            >
+              {PROCESS_STEPS.map((step, idx) => (
+                <div
+                  key={step.id}
+                  className="absolute inset-0"
+                  style={{
+                    opacity: activeStep === idx ? 1 : 0,
+                    transition: "opacity 300ms ease-in-out",
+                    pointerEvents: activeStep === idx ? "auto" : "none",
+                  }}
+                  aria-hidden={activeStep !== idx}
+                >
+                  <div
+                    className="absolute"
+                    style={{
+                      left: "-9.1%",
+                      top: "-6.4%",
+                      width: "112.3%",
+                      height: "115.6%",
+                    }}
+                  >
+                    <img
+                      src={step.svg}
+                      alt={`${step.colorName} file`}
+                      className="w-full h-full block"
+                    />
+                  </div>
+
+                  {/* Rotated Text inside Folder */}
+                  <div
+                    className="absolute inset-0 flex items-center justify-center pointer-events-none px-[10%]"
+                  >
+                    <div className="rotate-[11.58deg] flex flex-col gap-1.5 sm:gap-2 text-white w-[82%]">
+                      <p className="font-['Almarena_Neue',sans-serif] font-extrabold text-[10px] sm:text-[12.5px] leading-[1.25] m-0">
+                        {step.title}
+                      </p>
+                      <p className="font-['Almarena_Neue'] text-[8.2px] sm:text-[10.5px] leading-[1.32] m-0 opacity-95">
+                        {step.body}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Girl Hand Gripping Right Folder Edge */}
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                left: "86.5%",
+                top: "48.4%",
+                width: "13.1%",
+                height: "15.6%",
+                filter: "drop-shadow(-3px 1.5px 5px rgba(0,0,0,0.45))",
+                zIndex: 4,
+              }}
+              aria-hidden
+            >
+              <img
+                src="/assets/process-girl-hand.png"
+                alt=""
+                className="w-full h-full block object-contain"
+              />
+            </div>
+          </div>
+
+          {/* 4. Subtle Step Dots Indicator (tap or scroll through 4 steps) */}
+          <div className="flex items-center justify-center gap-2 -mt-2 relative z-10">
+            {PROCESS_STEPS.map((step, idx) => (
               <button
                 key={step.id}
                 type="button"
-                onClick={() => setActiveStep(idx)}
-                className="min-h-[40px] px-3.5 py-2 rounded-full text-[12.5px] sm:text-[13px] font-['Almarena_Neue',sans-serif] font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-95 flex items-center gap-1.5 shrink-0"
+                aria-label={`View step ${idx + 1}: ${step.shortLabel}`}
+                onClick={() => selectStep(idx)}
+                className="h-2 rounded-full transition-all duration-300 cursor-pointer"
                 style={{
-                  backgroundColor: isActive ? STEP_FOLDER_COLORS[idx].bg : "#f4f1ff",
-                  color: isActive ? "#ffffff" : "#4a3f7a",
-                  boxShadow: isActive ? `0 4px 12px ${STEP_FOLDER_COLORS[idx].glow}` : "none",
+                  width: activeStep === idx ? 24 : 8,
+                  backgroundColor: activeStep === idx ? STEP_FOLDER_COLORS[idx].bg : "#d4ccf0",
                 }}
-              >
-                <span className="opacity-75 font-mono text-[11px]">0{idx + 1}</span>
-                <span>{step.shortLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Swipeable Animated Folder Card (clean upright silhouette, zero duplicate list below) */}
-        <div
-          data-reveal="scale"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          className="w-full flex flex-col items-center"
-        >
-          <div
-            key={currentStep.id}
-            className="w-full max-w-[460px] animate-step-in"
-          >
-            {/* Folder Tab */}
-            <div className="flex items-end justify-between pl-4 pr-2">
-              <div
-                className="h-[26px] px-4 rounded-t-[12px] flex items-center gap-2 transition-colors duration-300"
-                style={{ backgroundColor: currentTheme.tab }}
-              >
-                <span className="font-mono text-[11px] font-bold text-white/90 tracking-wider">
-                  STEP 0{activeStep + 1}
-                </span>
-              </div>
-              <span className="font-['Almarena_Neue',sans-serif] text-[11.5px] text-[#4a3f7a]/70 pb-1">
-                Swipe or tap tabs
-              </span>
-            </div>
-
-            {/* Folder Body */}
-            <div
-              className="w-full rounded-[20px] rounded-tl-[6px] p-6 sm:p-7 text-white relative overflow-hidden transition-colors duration-300"
-              style={{
-                backgroundColor: currentTheme.bg,
-                boxShadow: `0 14px 32px ${currentTheme.glow}`,
-              }}
-            >
-              {/* Subtle Paper Fold Accent */}
-              <div
-                className="absolute right-0 top-0 w-24 h-24 rounded-bl-full opacity-15 pointer-events-none"
-                style={{ backgroundColor: "#ffffff" }}
               />
-
-              <div className="relative z-10 flex flex-col gap-3 min-h-[168px] justify-between">
-                <div className="flex flex-col gap-2.5">
-                  <h4 className="font-['Almarena_Neue',sans-serif] font-extrabold text-[19px] sm:text-[21px] leading-[1.3]">
-                    {currentStep.title}
-                  </h4>
-                  <p className="font-['Almarena_Neue',sans-serif] text-[14.5px] sm:text-[15.5px] leading-[1.6] text-white/95">
-                    {currentStep.body}
-                  </p>
-                </div>
-
-                {/* Bottom Step Navigation Controls */}
-                <div className="flex items-center justify-between pt-3 mt-1 border-t border-white/20">
-                  <div className="flex items-center gap-1.5">
-                    {PROCESS_STEPS.map((s, i) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        aria-label={`Go to step ${i + 1}`}
-                        onClick={() => setActiveStep(i)}
-                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                          activeStep === i ? "w-6 bg-white" : "w-2 bg-white/40 hover:bg-white/65"
-                        }`}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label="Previous step"
-                      onClick={() =>
-                        setActiveStep((prev) => (prev - 1 + PROCESS_STEPS.length) % PROCESS_STEPS.length)
-                      }
-                      className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center text-white text-sm transition-all cursor-pointer"
-                    >
-                      ←
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next step"
-                      onClick={() => setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length)}
-                      className="w-9 h-9 rounded-full bg-white/25 hover:bg-white/35 active:scale-90 flex items-center justify-center text-white text-sm transition-all cursor-pointer"
-                    >
-                      →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
