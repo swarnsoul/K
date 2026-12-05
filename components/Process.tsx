@@ -55,7 +55,7 @@ function createHeadingData() {
     { word: makeWord([{ text: "spacing,", color: COLOR_BLACK }]), trailingSpace: makeSpace(COLOR_BLACK) },
     { word: makeWord([{ text: "the", color: BRAND_PURPLE }]), trailingSpace: makeSpace(BRAND_PURPLE) },
     { word: makeWord([{ text: "hover", color: BRAND_PURPLE }]), trailingSpace: makeSpace(BRAND_PURPLE) },
-    { word: makeWord([{ text: "state", color: BRAND_PURPLE }, { text: ",", color: COLOR_BLACK }]), trailingSpace: makeSpace(COLOR_BLACK) },
+    { word: makeWord([{ text: "state,", color: BRAND_PURPLE }]), trailingSpace: makeSpace(COLOR_BLACK) },
     { word: makeWord([{ text: "the", color: COLOR_BLACK }]), trailingSpace: makeSpace(COLOR_BLACK) },
     { word: makeWord([{ text: "empty", color: COLOR_BLACK }]), trailingSpace: makeSpace(COLOR_BLACK) },
     { word: makeWord([{ text: "state.", color: COLOR_BLACK, pauseAfterLast: 250 }]) },
@@ -138,8 +138,8 @@ function TypewriterHeading({
         }
 
         const prevItem = HEADING_DATA.flatItems[nextIndex - 1];
-        let delay = isMobile ? 16 + Math.random() * 10 : 45 + (Math.random() * 30 - 15);
-        if (prevItem?.pauseAfter) delay += isMobile ? 90 : prevItem.pauseAfter;
+        let delay = isMobile ? 3.5 + Math.random() * 3 : 45 + (Math.random() * 30 - 15);
+        if (prevItem?.pauseAfter) delay += isMobile ? 30 : prevItem.pauseAfter;
 
         timerRef.current = setTimeout(() => { step(nextIndex + 1); }, delay);
       };
@@ -149,7 +149,7 @@ function TypewriterHeading({
 
     const rect = el.getBoundingClientRect();
     const windowH = window.innerHeight || document.documentElement.clientHeight;
-    const inView = rect.top < windowH * 0.75 && rect.bottom > 0;
+    const inView = rect.top < windowH * 0.92 && rect.bottom > 0;
 
     if (inView) {
       startTyping();
@@ -164,7 +164,7 @@ function TypewriterHeading({
             }
           }
         },
-        { rootMargin: "100px 0px" }
+        { rootMargin: "320px 0px" }
       );
       observer.observe(el);
       return () => {
@@ -817,12 +817,12 @@ export function MobileProcess() {
       }
       if (mobileTagRef.current) {
         const isTablet = window.innerWidth >= 768;
-        const scale = isTablet ? 0.35 : 0.22;
+        const scale = isTablet ? 0.12 : 0.07;
 
         const elapsed = (performance.now() - startTime) / 1000;
         const s = 0.5 - 0.5 * Math.cos((2 * Math.PI * elapsed) / T);
         const { dx, dy } = getProcessTagArcPoint(s);
-        mobileTagRef.current.style.transform = `translate3d(${(dx * scale).toFixed(2)}px, ${(dy * scale).toFixed(2)}px, 0)`;
+        mobileTagRef.current.style.transform = `translate3d(${(Math.max(0, dx) * scale).toFixed(2)}px, ${(dy * scale).toFixed(2)}px, 0)`;
       }
       rafId = requestAnimationFrame(loop);
     };
@@ -898,51 +898,30 @@ export function MobileProcess() {
     <section
       ref={outerRef}
       id="process"
-      className="relative w-full bg-white min-h-[175vh] select-none"
+      className="relative w-full bg-white min-h-[145vh] select-none"
     >
       {/* Sticky mobile showcase matching desktop scroll transitions */}
-      <div className="sticky top-[62px] w-full py-8 sm:py-10 px-4 sm:px-6 flex flex-col items-center overflow-x-clip">
-        {/* Dotted background */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, #c8bfe7 1.5px, transparent 1.5px)",
-            backgroundSize: "24px 24px",
-            opacity: 0.45,
-            zIndex: 0,
-          }}
-        />
-
-        <div className="relative z-10 w-full max-w-[460px] flex flex-col gap-4 sm:gap-5">
-          {/* 1. Typewriter Heading (Desktop color-split & blinking caret parity) */}
+      <div className="sticky top-[62px] w-full bg-white pt-5 pb-6 px-6 flex flex-col items-center overflow-x-clip">
+        <div className="relative z-10 w-full max-w-[390px] sm:max-w-[460px] flex flex-col gap-3.5 sm:gap-4">
+          {/* 1. Typewriter Quote Headline matching Figma Mobile 4-line wrap & color split */}
           <TypewriterHeading
-            className="font-['Architects_Daughter'] text-[22px] sm:text-[26px] leading-[1.34] text-black"
+            className="font-['Architects_Daughter'] text-[23.5px] min-[390px]:text-[25px] sm:text-[28px] leading-[1.34] text-black tracking-[-0.02em]"
             isMobile={true}
           />
 
-          {/* 2. Purple Speech Badge + Orbiting Tail */}
-          <div data-reveal className="relative self-start mt-1">
+          {/* 2. Purple Steps Badge with subtle hover/float accent */}
+          <div data-reveal className="relative self-start">
             <div
-              className="px-3.5 py-2 text-white font-['Architects_Daughter'] text-[16px] sm:text-[18px]"
+              ref={mobileTagRef}
+              className="px-4 py-2 text-white font-['Architects_Daughter'] text-[17px] min-[390px]:text-[18px] sm:text-[19px] leading-[1.25] will-change-transform"
               style={{
                 backgroundColor: BRAND_PURPLE,
                 borderRadius: 6,
                 border: "0.75px solid white",
-                boxShadow: "0px 3px 8px rgba(131,100,252,0.28)",
+                boxShadow: "0px 3px 10px rgba(131,100,252,0.28)",
               }}
             >
               Common steps for most projects
-            </div>
-            <div
-              ref={mobileTagRef}
-              className="absolute -left-2 -bottom-2.5 w-[22px] h-[22px] pointer-events-none z-10 will-change-transform"
-              aria-hidden
-            >
-              <img
-                src="/assets/process-speech-tail.svg"
-                alt=""
-                className="w-full h-full block"
-              />
             </div>
           </div>
 
