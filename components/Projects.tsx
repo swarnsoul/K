@@ -985,145 +985,189 @@ function MobileProjectFolderCard({ project }: { project: ProjectItem }) {
     return () => obs.disconnect();
   }, []);
 
+  // Theme colors per card so the custom responsive folder tab never stretches SVG borders
+  const folderTheme =
+    project.id === "cirqell"
+      ? { tabBg: "#b09dfb", frameBg: "#d6ccff", border: "#8364fc", ctaBg: "#8364fc", ctaText: "#ffffff" }
+      : project.id === "influcrush"
+      ? { tabBg: "#ff97ad", frameBg: "#ffd1dc", border: "#ee3f64", ctaBg: "#ee3f64", ctaText: "#ffffff" }
+      : { tabBg: "#ffe183", frameBg: "#ffefc1", border: "#e2a23b", ctaBg: "#d4845a", ctaText: "#ffffff" };
+
   const content = (
     <div
       ref={cardRef}
-      className="relative w-full max-w-[420px] sm:max-w-[480px] mx-auto h-[460px] sm:h-[490px] select-none bg-transparent shrink-0"
+      data-reveal="scale"
+      className="group relative w-full max-w-[440px] sm:max-w-[500px] mx-auto select-none bg-transparent shrink-0 transition-transform duration-200 active:scale-[0.985]"
       data-node-id={`mobile-card-${project.id}`}
     >
-      {/* 1. Folder Tab Background SVG */}
+      {/* 1. Crisp Folder Tab Strip (aligned right/left matching folderInverted) */}
       <div
-        className={`absolute inset-0 w-full h-full pointer-events-none select-none ${
-          project.folderInverted ? "-scale-x-100" : ""
+        className={`flex w-full px-5 ${
+          project.folderInverted ? "justify-end" : "justify-start"
         }`}
       >
-        <img
-          src={project.folderSvg}
-          alt=""
-          className="block w-full h-full object-fill pointer-events-none select-none"
-          draggable={false}
-        />
+        <div
+          className="h-[26px] w-[142px] sm:w-[164px] rounded-t-[14px] border-t-[1.5px] border-x-[1.5px] flex items-center justify-center relative z-10"
+          style={{
+            backgroundColor: folderTheme.frameBg,
+            borderColor: folderTheme.border,
+          }}
+        >
+          <span
+            className="w-8 h-[3px] rounded-full opacity-40"
+            style={{ backgroundColor: folderTheme.border }}
+          />
+        </div>
       </div>
 
-      {/* 2. Inner Light Banner Container - Clipped with overflow-hidden */}
+      {/* 2. Outer Folder Frame */}
       <div
-        className="absolute left-[12px] right-[12px] top-[34px] bottom-[12px] sm:left-[16px] sm:right-[16px] sm:top-[40px] sm:bottom-[16px] rounded-[18px] sm:rounded-[20px] overflow-hidden select-none pointer-events-auto"
-        style={{ backgroundColor: project.bannerBg, isolation: "isolate" }}
+        className="relative w-full rounded-[22px] sm:rounded-[26px] border-[1.5px] p-2.5 sm:p-3 shadow-[0_12px_30px_rgba(0,0,0,0.10)] -mt-[1.5px]"
+        style={{
+          backgroundColor: folderTheme.frameBg,
+          borderColor: folderTheme.border,
+        }}
       >
-        {/* Animated wave layers covering bottom edge-to-edge */}
+        {/* 3. Inner Light Banner Card (clean 2-zone vertical layout: Text on top, Showcase on bottom) */}
         <div
-          className="absolute pointer-events-none select-none z-[1]"
-          style={{
-            left: "-5%",
-            bottom: "-10px",
-            width: "110%",
-            height: "210px",
-          }}
-          aria-hidden="true"
+          className="relative w-full rounded-[16px] sm:rounded-[20px] overflow-hidden flex flex-col justify-between min-h-[430px] sm:min-h-[465px]"
+          style={{ backgroundColor: project.bannerBg, isolation: "isolate" }}
         >
-          <div
-            className="absolute inset-0 will-change-transform"
-            style={{
-              animation: "wave-drift-layer-1 13s ease-in-out infinite",
-              animationPlayState: isVisible ? "running" : "paused",
-            }}
-          >
-            <svg
-              viewBox={project.waveViewBox}
-              preserveAspectRatio="none"
-              className="block w-full h-full"
-            >
-              <path d={project.waveLayers[0].d} fill={project.waveLayers[0].fill} />
-            </svg>
-          </div>
-          <div
-            className="absolute inset-0 will-change-transform"
-            style={{
-              animation: "wave-drift-layer-2 10.5s ease-in-out infinite",
-              animationPlayState: isVisible ? "running" : "paused",
-            }}
-          >
-            <svg
-              viewBox={project.waveViewBox}
-              preserveAspectRatio="none"
-              className="block w-full h-full"
-            >
-              <path d={project.waveLayers[1].d} fill={project.waveLayers[1].fill} />
-            </svg>
-          </div>
-          <div
-            className="absolute inset-0 will-change-transform"
-            style={{
-              animation: "wave-drift-layer-3 8s ease-in-out infinite",
-              animationPlayState: isVisible ? "running" : "paused",
-            }}
-          >
-            <svg
-              viewBox={project.waveViewBox}
-              preserveAspectRatio="none"
-              className="block w-full h-full"
-            >
-              <path d={project.waveLayers[2].d} fill={project.waveLayers[2].fill} />
-            </svg>
-          </div>
-        </div>
+          {/* Top Content Zone (100% clear of phone mockup) */}
+          <div className="relative z-10 p-5 sm:p-6 pb-3 flex flex-col items-start gap-2.5 pointer-events-none select-none">
+            <div className="w-full flex items-center justify-between gap-2">
+              <div
+                className={`border border-solid ${project.tagBorderColor} h-[29px] rounded-full px-3 flex items-center justify-center gap-1.5 shrink-0 bg-white/40 backdrop-blur-xs`}
+              >
+                <div className="w-4 h-4 relative shrink-0">
+                  <img
+                    src={project.tagSproutSvg}
+                    alt=""
+                    className="block w-full h-full object-contain shrink-0"
+                  />
+                </div>
+                <span
+                  className={`font-['Inter'] font-medium text-[12px] sm:text-[13px] whitespace-nowrap ${project.tagColor}`}
+                >
+                  {project.tag}
+                </span>
+              </div>
 
-        {/* 3. Text & Tag Content */}
-        <div className="absolute left-[18px] sm:left-[22px] right-[18px] top-[18px] sm:top-[22px] flex flex-col items-start gap-2 sm:gap-2.5 z-10 pointer-events-none select-none">
-          {/* Tag badge */}
-          <div
-            className={`border border-solid ${project.tagBorderColor} h-[30px] rounded-[200px] px-3 flex items-center justify-center gap-1.5 shrink-0 select-none bg-transparent overflow-hidden`}
-          >
-            <div className="w-4 h-4 relative shrink-0">
-              <img
-                src={project.tagSproutSvg}
-                alt=""
-                className="block w-full h-full object-contain shrink-0"
-              />
+              {project.href ? (
+                <span
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11.5px] font-['Almarena_Neue',sans-serif] font-semibold shadow-xs transition-transform duration-300 group-hover:translate-x-0.5"
+                  style={{
+                    backgroundColor: folderTheme.ctaBg,
+                    color: folderTheme.ctaText,
+                  }}
+                >
+                  Case Study ↗
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-['Almarena_Neue',sans-serif] font-semibold bg-[#d4845a]/15 text-[#b56338]">
+                  In Progress
+                </span>
+              )}
             </div>
-            <span
-              className={`font-['Inter'] font-medium text-[12px] sm:text-[13px] whitespace-nowrap ${project.tagColor}`}
+
+            {/* Project Name */}
+            <h3
+              className={`font-['Inter'] ${project.nameWeight} text-[36px] sm:text-[44px] leading-[1.05] ${project.nameColor} tracking-tight mt-1`}
             >
-              {project.tag}
-            </span>
+              {project.name}
+            </h3>
+
+            {/* Description Text (unobstructed!) */}
+            <p
+              className={`font-['Inter'] font-normal text-[14px] sm:text-[15px] leading-[22px] ${project.descriptionColor} opacity-90`}
+            >
+              {project.description}
+            </p>
           </div>
 
-          {/* Project Name: Big, readable, bold */}
-          <div
-            className={`font-['Inter'] ${project.nameWeight} text-[34px] sm:text-[40px] leading-tight ${project.nameColor} select-none not-italic shrink-0 tracking-tight`}
-          >
-            <p className="leading-tight whitespace-nowrap">{project.name}</p>
-          </div>
+          {/* Bottom Showcase Stage: Animated Waves + Phone Mockup */}
+          <div className="relative w-full h-[225px] sm:h-[250px] mt-auto overflow-hidden flex items-end justify-center">
+            {/* Animated wave layers covering bottom edge-to-edge */}
+            <div
+              className="absolute pointer-events-none select-none z-[1]"
+              style={{
+                left: "-6%",
+                bottom: "-10px",
+                width: "112%",
+                height: "205px",
+              }}
+              aria-hidden="true"
+            >
+              <div
+                className="absolute inset-0 will-change-transform"
+                style={{
+                  animation: "wave-drift-layer-1 13s ease-in-out infinite",
+                  animationPlayState: isVisible ? "running" : "paused",
+                }}
+              >
+                <svg
+                  viewBox={project.waveViewBox}
+                  preserveAspectRatio="none"
+                  className="block w-full h-full"
+                >
+                  <path d={project.waveLayers[0].d} fill={project.waveLayers[0].fill} />
+                </svg>
+              </div>
+              <div
+                className="absolute inset-0 will-change-transform"
+                style={{
+                  animation: "wave-drift-layer-2 10.5s ease-in-out infinite",
+                  animationPlayState: isVisible ? "running" : "paused",
+                }}
+              >
+                <svg
+                  viewBox={project.waveViewBox}
+                  preserveAspectRatio="none"
+                  className="block w-full h-full"
+                >
+                  <path d={project.waveLayers[1].d} fill={project.waveLayers[1].fill} />
+                </svg>
+              </div>
+              <div
+                className="absolute inset-0 will-change-transform"
+                style={{
+                  animation: "wave-drift-layer-3 8s ease-in-out infinite",
+                  animationPlayState: isVisible ? "running" : "paused",
+                }}
+              >
+                <svg
+                  viewBox={project.waveViewBox}
+                  preserveAspectRatio="none"
+                  className="block w-full h-full"
+                >
+                  <path d={project.waveLayers[2].d} fill={project.waveLayers[2].fill} />
+                </svg>
+              </div>
+            </div>
 
-          {/* Description Text: Readable at least 14px */}
-          <p
-            className={`font-['Inter'] font-normal text-[14px] sm:text-[15px] leading-[22px] max-w-[260px] sm:max-w-[320px] select-none not-italic ${project.descriptionColor}`}
-          >
-            {project.description}
-          </p>
+            {/* Phone Mockup centered cleanly over waves */}
+            {project.phoneImage && (
+              <div
+                className="relative z-20 w-[180px] sm:w-[210px] h-[215px] sm:h-[240px] translate-y-3 group-hover:translate-y-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none select-none"
+                aria-hidden="true"
+              >
+                <img
+                  src={project.phoneImage}
+                  alt={project.title}
+                  className="block w-full h-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.28)]"
+                  draggable={false}
+                />
+              </div>
+            )}
+          </div>
         </div>
-
-        {/* 4. Phone Mockup: Topmost z-index, clipped by inner panel overflow-hidden */}
-        {project.phoneImage && (
-          <div
-            className="absolute -right-[12px] -bottom-[15px] w-[185px] sm:w-[215px] h-[275px] sm:h-[315px] pointer-events-none select-none z-20"
-            aria-hidden="true"
-          >
-            <img
-              src={project.phoneImage}
-              alt={project.title}
-              className="block w-full h-full object-contain pointer-events-none select-none"
-              draggable={false}
-            />
-          </div>
-        )}
       </div>
     </div>
   );
 
   if (project.href) {
     return (
-      <Link href={project.href} className="block w-full no-squiggle">
+      <Link href={project.href} className="block w-full no-squiggle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded-[24px]">
         {content}
       </Link>
     );
@@ -1203,16 +1247,19 @@ function ModeBProjects() {
     <section
       ref={sectionRef}
       id="work"
-      className="relative w-full bg-transparent border-t border-b border-black py-8 sm:py-12 px-4 sm:px-6 md:px-8 select-none"
+      className="relative w-full bg-transparent border-t border-b border-black py-10 sm:py-12 px-4 sm:px-6 md:px-8 select-none"
       data-node-id="mode-b-section"
     >
-      <div className="max-w-[800px] mx-auto flex flex-col gap-6 sm:gap-8">
+      <div className="max-w-[800px] mx-auto flex flex-col gap-7 sm:gap-8">
         {/* 1. Heading Card */}
-        <div className="relative w-full bg-[#8364fc] border border-solid border-white rounded-[12px] sm:rounded-[16px] shadow-[0px_3.631px_9.078px_0px_rgba(0,0,0,0.25)] p-5 sm:p-7">
-          <h2 className="font-['Architects_Daughter'] text-[clamp(22px,4.5vw,30px)] leading-tight text-white select-none not-italic">
+        <div
+          data-reveal
+          className="relative w-full bg-[#8364fc] border border-solid border-white rounded-[16px] shadow-[0px_6px_18px_rgba(131,100,252,0.28)] p-5 sm:p-7"
+        >
+          <h2 className="font-['Architects_Daughter'] text-[clamp(23px,5vw,30px)] leading-tight text-white select-none not-italic">
             Projects that shaped my thinking
           </h2>
-          <p className="font-['Inter'] font-normal text-[clamp(14px,3vw,15px)] leading-relaxed text-white mt-2 select-none not-italic">
+          <p className="font-['Inter'] font-normal text-[14.5px] sm:text-[15px] leading-relaxed text-white/95 mt-2 select-none not-italic">
             Each project challenged me to learn, iterate, and design with greater intention.
           </p>
 
@@ -1233,31 +1280,38 @@ function ModeBProjects() {
         </div>
 
         {/* 2. Bio Box with framing corners */}
-        <div className="w-full max-w-[400px] mx-auto relative px-6 py-6">
-          <div className="absolute left-0 top-0 size-[18px] bg-[#e3e3e3] border-[1.8px] border-black border-solid z-10" />
-          <div className="absolute right-0 top-0 size-[18px] bg-[#e3e3e3] border-[1.8px] border-black border-solid z-10" />
-          <div className="absolute left-[18px] right-[18px] top-[8px] h-[1.8px] bg-black" />
+        <div data-reveal className="w-full max-w-[440px] mx-auto relative px-6 py-5">
+          <div className="absolute left-0 top-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
+          <div className="absolute right-0 top-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
+          <div className="absolute left-[15px] right-[15px] top-[6.8px] h-[1.6px] bg-black" />
 
-          <div className="absolute left-[8px] top-[18px] bottom-[18px] w-[1.8px] bg-black" />
-          <div className="absolute right-[8px] top-[18px] bottom-[18px] w-[1.8px] bg-black" />
+          <div className="absolute left-[6.8px] top-[15px] bottom-[15px] w-[1.6px] bg-black" />
+          <div className="absolute right-[6.8px] top-[15px] bottom-[15px] w-[1.6px] bg-black" />
 
-          <div className="absolute left-0 bottom-0 size-[18px] bg-[#e3e3e3] border-[1.8px] border-black border-solid z-10" />
-          <div className="absolute right-0 bottom-0 size-[18px] bg-[#e3e3e3] border-[1.8px] border-black border-solid z-10" />
-          <div className="absolute left-[18px] right-[18px] bottom-[8px] h-[1.8px] bg-black" />
+          <div className="absolute left-0 bottom-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
+          <div className="absolute right-0 bottom-0 size-[15px] bg-[#e3e3e3] border-[1.6px] border-black border-solid z-10" />
+          <div className="absolute left-[15px] right-[15px] bottom-[6.8px] h-[1.6px] bg-black" />
 
-          <p className="font-['Inter'] font-normal text-[clamp(15px,3.8vw,19px)] leading-[32px] text-[#656565] not-italic">
+          <p className="font-['Inter'] font-normal text-[15.5px] sm:text-[18px] leading-[27px] sm:leading-[30px] text-[#555555] not-italic">
             I design brands, products, and digital experiences. From the first sketch to the final pixel, everything in between.
           </p>
         </div>
 
-        {/* 3. Skills List (each row min 44px tall) */}
-        <div className="w-full max-w-[400px] mx-auto flex flex-col mb-4">
+        {/* 3. Skills List (editorial numbered list) */}
+        <div className="w-full max-w-[440px] mx-auto flex flex-col mb-2">
           {disciplines.map((item, idx) => (
-            <div key={idx} className="flex flex-col min-h-[44px] justify-center">
-              <span className="font-['Inter'] font-normal text-[16px] sm:text-[18px] text-[#8364fc] py-1.5">
-                {item}{" "}
+            <div
+              key={idx}
+              data-reveal
+              data-reveal-delay={((idx % 5) + 1).toString()}
+              className="flex items-center justify-between min-h-[46px] border-b border-[#8364fc]/25 px-1"
+            >
+              <span className="font-['Inter'] font-medium text-[15.5px] sm:text-[17px] text-[#8364fc]">
+                {item}
               </span>
-              <div className="w-full h-px bg-[#8364fc] opacity-40 mb-1" />
+              <span className="font-mono text-[11px] text-[#8364fc]/60">
+                0{idx + 1}
+              </span>
             </div>
           ))}
         </div>
@@ -1265,7 +1319,7 @@ function ModeBProjects() {
         {/* 4. Stacking Frames Container (All frames inside this one sticky container) */}
         <div
           className="w-full flex flex-col gap-0 relative"
-          style={{ paddingBottom: "24px" }}
+          style={{ paddingBottom: "16px" }}
           data-node-id="mode-b-frames-container"
         >
           {PROJECTS_DATA.map((project, idx) => {
@@ -1275,8 +1329,8 @@ function ModeBProjects() {
                 key={project.id}
                 className="sticky w-full bg-transparent"
                 style={{
-                  top: "76px",
-                  marginBottom: isLast ? 0 : "28px",
+                  top: `${78 + idx * 8}px`,
+                  marginBottom: isLast ? 0 : "24px",
                   zIndex: 10 + idx,
                 }}
                 data-node-id={`mobile-project-frame-${project.id}`}

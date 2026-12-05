@@ -726,10 +726,13 @@ export function DesktopTools() {
 export function MobileTools() {
   return (
     <section className="relative w-full bg-transparent border-b border-black pt-20 sm:pt-24 md:pt-28 pb-10 sm:pb-14 md:pb-16 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col items-center overflow-visible">
-      <div className="w-full max-w-[1240px] min-h-[380px] sm:min-h-[400px] bg-[#dad1ff] border border-white rounded-[20px] sm:rounded-[30px] shadow-[0px_4px_10px_rgba(0,0,0,0.25)] p-6 sm:p-8 md:p-10 relative flex flex-col justify-start">
+      <div
+        data-reveal="scale"
+        className="w-full max-w-[1240px] bg-[#dad1ff] border border-white rounded-[24px] sm:rounded-[30px] shadow-[0px_8px_24px_rgba(131,100,252,0.16)] p-5 sm:p-8 md:p-10 relative flex flex-col gap-4"
+      >
         {/* Peeking Girl on top-right border (Responsive) */}
         <div
-          className="absolute right-[10px] sm:right-[30px] md:right-[50px] -top-[65px] sm:-top-[90px] md:-top-[125px] w-[160px] sm:w-[220px] md:w-[300px] pointer-events-none z-30 select-none"
+          className="absolute right-[10px] sm:right-[30px] md:right-[50px] -top-[62px] sm:-top-[90px] md:-top-[125px] w-[150px] sm:w-[220px] md:w-[300px] pointer-events-none z-30 select-none"
           data-node-id="662:1520"
           data-name="image 79"
         >
@@ -741,18 +744,23 @@ export function MobileTools() {
           />
         </div>
 
-        {/* Title */}
-        <h2 className="font-['Architects_Daughter'] text-[24px] sm:text-[30px] md:text-[36px] text-black relative z-10 select-text">
-          My Design Companions
-        </h2>
+        {/* Top Header Safe Zone (icons stay strictly below this in their dedicated playground!) */}
+        <div className="relative z-10 flex flex-col items-start gap-1.5 pr-16 sm:pr-0">
+          <h2 className="font-['Architects_Daughter'] text-[25px] sm:text-[31px] md:text-[36px] leading-tight text-black select-text">
+            My Design Companions
+          </h2>
+          <p className="font-['Almarena_Neue',sans-serif] font-normal text-[14px] sm:text-[15px] leading-[1.5] text-black/85 select-text max-w-[500px]">
+            The softwares I rely on to research, design, prototype, and collaborate.
+          </p>
+          <span className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 text-[#4a3f7a] font-['Almarena_Neue',sans-serif] text-[11px] font-medium border border-white">
+            ✨ Grab &amp; toss the icons below
+          </span>
+        </div>
 
-        {/* Subtitle */}
-        <p className="font-['Almarena_Neue',sans-serif] font-normal text-[14px] sm:text-[15px] text-black mt-2 relative z-10 select-text max-w-[500px]">
-          The softwares I rely on to research, design, prototype, and collaborate.
-        </p>
-
-        {/* Physics-Enabled Grabbable 8 Icons Playground */}
-        <CompanionsPhysicsContainer isDesktop={false} />
+        {/* Dedicated Bottom Physics Playground (zero overlap with title/subtitle!) */}
+        <div className="relative w-full h-[250px] sm:h-[280px] rounded-[18px] sm:rounded-[22px] bg-white/35 border border-white/70 overflow-hidden shadow-inner">
+          <CompanionsPhysicsContainer isDesktop={false} />
+        </div>
       </div>
     </section>
   );

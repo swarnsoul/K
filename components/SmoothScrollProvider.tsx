@@ -28,6 +28,42 @@ export default function SmoothScrollProvider({
     }
   }, [pathname]);
 
+  // Global [data-reveal] scroll observer across all routes
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    if (elements.length === 0) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      elements.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: "40px 0px -20px 0px" }
+    );
+
+    const vh = window.innerHeight || 844;
+    elements.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.95 && rect.bottom > 0) {
+        el.classList.add("is-revealed");
+      } else {
+        observer.observe(el);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
+
   useEffect(() => {
     // 1. Do not enable smooth scroll if user prefers reduced motion
     if (

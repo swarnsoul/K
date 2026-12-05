@@ -995,15 +995,26 @@ function Row2Screens() {
 
 export default function CirqellHiFiScreens() {
   return (
-    <div className="w-full flex flex-col items-center gap-[45px] overflow-x-auto xl:overflow-x-visible py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-      <div className="w-[935px] shrink-0 flex flex-col items-center gap-[45px]">
-        {/* Row 1: 6 iPhone Screens */}
-        <div className="w-full flex items-center justify-center">
-          <Row1Screens />
-        </div>
-        {/* Row 2: 5 iPhone Screens */}
-        <div className="w-full flex items-center justify-center">
-          <Row2Screens />
+    <div className="w-full flex flex-col gap-3">
+      {/* Mobile / Tablet Swipe Cue */}
+      <div className="xl:hidden flex items-center justify-between px-1">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dee4ef]/80 text-[#002f82] font-['Almarena_Neue',sans-serif] text-[12px] font-medium">
+          <span>Swipe 11 Hi-Fi screens</span>
+          <span className="animate-swipe-cue inline-block">→</span>
+        </span>
+      </div>
+
+      {/* Horizontal scroll starting cleanly from left edge on mobile, centered on xl */}
+      <div className="w-full flex flex-col items-start xl:items-center gap-[45px] overflow-x-auto xl:overflow-x-visible py-3 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="w-[935px] shrink-0 flex flex-col items-center gap-[36px] xl:gap-[45px]">
+          {/* Row 1: 6 iPhone Screens */}
+          <div className="w-full flex items-center justify-start xl:justify-center">
+            <Row1Screens />
+          </div>
+          {/* Row 2: 5 iPhone Screens */}
+          <div className="w-full flex items-center justify-start xl:justify-center">
+            <Row2Screens />
+          </div>
         </div>
       </div>
     </div>

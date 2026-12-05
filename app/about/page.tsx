@@ -564,42 +564,58 @@ export default function AboutPage() {
 
       {/* =========================================================================
           RESPONSIVE MOBILE & TABLET LAYOUT (< 1024px)
-          Single-column clean stack matching Step 4 rules.
+          Editorial scrapbook timeline with alternating photo placement.
           ========================================================================= */}
       <div className="lg:hidden w-full flex flex-col bg-transparent">
         {/* Mobile Header */}
         <MobileHeader />
 
         {/* Hero */}
-        <div className="w-full pt-8 pb-6 px-4 flex flex-col items-center">
+        <div className="w-full pt-8 pb-4 px-5 flex flex-col items-center">
           <h1 className="font-['Architects_Daughter'] text-[36px] sm:text-[42px] text-black text-center mb-6">
             About Me
           </h1>
-          <PortraitInteractive
-            className="w-[280px] sm:w-[320px] aspect-square rotate-[-4deg] mb-8"
-          />
-          <div className="w-full max-w-[340px] bg-[#90caf9] p-5 shadow-sm relative" data-cursor-key="about-intro-note">
-            <p className="font-['Architects_Daughter'] text-[22px] sm:text-[24px] leading-[36px] text-black text-center">
+
+          <div className="relative mb-8 flex flex-col items-center">
+            <PortraitInteractive
+              className="w-[260px] sm:w-[310px] aspect-square rotate-[-4deg]"
+            />
+            <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-xs border border-black/10 text-[11.5px] font-['Almarena_Neue',sans-serif] text-[#4a3f7a] shadow-xs">
+              ✨ Tap photo to switch expression
+            </span>
+          </div>
+
+          <div className="relative w-full max-w-[330px] bg-[#90caf9] px-5 py-4 rounded-[6px] shadow-[2px_4px_14px_rgba(0,0,0,0.14)] rotate-[-1.5deg]" data-cursor-key="about-intro-note">
+            <div className="absolute bg-[#ffd54f] h-[24px] w-[60px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" />
+            <p className="font-['Architects_Daughter'] text-[21px] sm:text-[24px] leading-[1.45] text-black text-center">
               Hi again! I’m Kanak &amp; here is my story
             </p>
-            <div className="w-[60px] h-[70px] mx-auto mt-2">
-              <img src="/assets/about/arrow-intro.svg" alt="" className="w-full h-full object-contain" />
-            </div>
+          </div>
+
+          {/* Intro Arrow pointing smoothly into the timeline */}
+          <div className="w-[64px] h-[58px] mt-3 -mb-2 pointer-events-none animate-gentle-float">
+            <img src="/assets/about/arrow-intro.svg" alt="" className="w-full h-full object-contain" />
           </div>
         </div>
 
-        {/* 9 Cards Stack */}
-        <div className="w-full px-4 py-8 flex flex-col items-center gap-12">
+        {/* 9 Cards Editorial Scrapbook Timeline */}
+        <div className="relative w-full max-w-[540px] mx-auto px-4 py-8 flex flex-col items-center gap-10">
+          {/* Subtle vertical dashed timeline spine */}
+          <div
+            className="absolute top-6 bottom-6 left-1/2 -translate-x-1/2 w-0 border-l-2 border-dashed border-[#8364fc]/25 pointer-events-none"
+            aria-hidden="true"
+          />
+
           {/* Card 1 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-1">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-1">
             <StickyUnfold side="right" tiltVariation={-2}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md rotate-[-1.5deg]" style={{ backgroundImage: "linear-gradient(153.99deg, rgb(250, 246, 236) 0%, rgb(245, 238, 216) 100%)" }} data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-[#c8a96e]/30 shadow-[0_6px_18px_rgba(0,0,0,0.12)] rotate-[-1.2deg]" style={{ backgroundImage: "linear-gradient(153.99deg, rgb(250, 246, 236) 0%, rgb(245, 238, 216) 100%)" }} data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     I always dreamed of becoming an engineer from <span className="text-[#da156a]">IIT.</span>
                   </p>
-                  <div className="w-[90px] h-[90px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[92px] h-[96px] sm:w-[110px] sm:h-[112px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[3deg]" data-unfold-photo>
                     <img src="/assets/about/card-1.png" alt="IIT dream" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -608,15 +624,15 @@ export default function AboutPage() {
           </div>
 
           {/* Card 2 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-2">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-2">
             <StickyUnfold side="left" tiltVariation={3}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md bg-[#f4c5c5] rotate-[1.5deg]" data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.12)] bg-[#f4c5c5] rotate-[1.2deg]" data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row-reverse items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     I prepared for <span className="text-[#ee3f64]">JEE</span> with all my heart.
                   </p>
-                  <div className="w-[110px] h-[95px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[96px] h-[92px] sm:w-[112px] sm:h-[104px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[-3deg]" data-unfold-photo>
                     <img src="/assets/about/card-2.png" alt="JEE preparation" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -625,15 +641,15 @@ export default function AboutPage() {
           </div>
 
           {/* Card 3 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-3">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-3">
             <StickyUnfold side="right" tiltVariation={-4}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md bg-[#b6e8ff] rotate-[-1.5deg]" data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.12)] bg-[#b6e8ff] rotate-[-1.2deg]" data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     I couldn&apos;t pursue engineering at IIT, so I chose to study <span className="text-[#da156a]">Data Science at IIT Madras</span> instead.
                   </p>
-                  <div className="w-[110px] h-[110px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[96px] h-[104px] sm:w-[112px] sm:h-[118px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[2.5deg]" data-unfold-photo>
                     <img src="/assets/about/card-3.png" alt="Data Science" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -642,15 +658,15 @@ export default function AboutPage() {
           </div>
 
           {/* Card 4 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-4">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-4">
             <StickyUnfold side="left" tiltVariation={2}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md bg-[#caffcf] rotate-[1.5deg]" data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.12)] bg-[#caffcf] rotate-[1.2deg]" data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row-reverse items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     It was an online technical program. I knew it would give me time to explore my interests and <span className="text-[#1fad4e]">build new skills.</span>
                   </p>
-                  <div className="w-[110px] h-[95px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[96px] h-[96px] sm:w-[112px] sm:h-[106px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[-3deg]" data-unfold-photo>
                     <img src="/assets/about/card-4.png" alt="New skills" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -659,15 +675,15 @@ export default function AboutPage() {
           </div>
 
           {/* Card 5 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-5">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-5">
             <StickyUnfold side="right" tiltVariation={-3}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md bg-[#e8d7fd] rotate-[-1.5deg]" data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.12)] bg-[#e8d7fd] rotate-[-1.2deg]" data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     Along with studies, I was always <span className="text-[#8364fc]">passionate about painting and sketching.</span>
                   </p>
-                  <div className="w-[110px] h-[110px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[96px] h-[100px] sm:w-[112px] sm:h-[112px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[3deg]" data-unfold-photo>
                     <img src="/assets/about/card-5.png" alt="Painting" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -676,15 +692,15 @@ export default function AboutPage() {
           </div>
 
           {/* Card 6 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-6">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-6">
             <StickyUnfold side="left" tiltVariation={4}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md bg-[#f4c5c5] rotate-[1.5deg]" data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.12)] bg-[#f4c5c5] rotate-[1.2deg]" data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row-reverse items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     In my first year, alongside my degree, I started working as a <span className="text-[#ee3f64]">graphic designer.</span>
                   </p>
-                  <div className="w-[110px] h-[90px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[96px] h-[90px] sm:w-[112px] sm:h-[100px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[-3deg]" data-unfold-photo>
                     <img src="/assets/about/card-6.png" alt="Graphic designer" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -693,15 +709,15 @@ export default function AboutPage() {
           </div>
 
           {/* Card 7 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-7">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-7">
             <StickyUnfold side="right" tiltVariation={-2}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md bg-[#f1d5ef] rotate-[-1.5deg]" data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.12)] bg-[#f1d5ef] rotate-[-1.2deg]" data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     While working in graphic design, I discovered the world of UI/UX design. I took a UI/UX course alongside my degree and <span className="text-[#da156a]">learned everything step by step.</span>
                   </p>
-                  <div className="w-[110px] h-[110px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[96px] h-[104px] sm:w-[112px] sm:h-[114px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[2.5deg]" data-unfold-photo>
                     <img src="/assets/about/card-7.png" alt="UI/UX course" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -710,15 +726,15 @@ export default function AboutPage() {
           </div>
 
           {/* Card 8 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-8">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-8">
             <StickyUnfold side="left" tiltVariation={3}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md bg-[#b6e8ff] rotate-[1.5deg]" data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px] text-center sm:text-left flex-1" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.12)] bg-[#b6e8ff] rotate-[1.2deg]" data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row-reverse items-center gap-3.5 sm:gap-4 pt-1">
+                  <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     After building my skills, I started applying for internships—but <span className="text-[#ee3f64]">landed a full-time UI/UX job</span> instead.
                   </p>
-                  <div className="w-[110px] h-[95px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[96px] h-[96px] sm:w-[112px] sm:h-[106px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[-3deg]" data-unfold-photo>
                     <img src="/assets/about/card-8.png" alt="Full-time job" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -727,20 +743,20 @@ export default function AboutPage() {
           </div>
 
           {/* Card 9 */}
-          <div className="w-full max-w-[460px]" data-cursor-key="about-card-9">
+          <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-9">
             <StickyUnfold side="right" tiltVariation={-1}>
-              <div className="relative w-full p-5 rounded-[8px] shadow-md rotate-[-1.5deg]" style={{ backgroundImage: "linear-gradient(153.99deg, rgb(250, 246, 236) 0%, rgb(245, 238, 216) 100%)" }} data-unfold-paper>
-                <div className="absolute bg-[#ffd54f] h-[28px] w-[64px] left-1/2 -translate-x-1/2 -top-3.5 opacity-75 rounded-[2px] shadow-sm pointer-events-none" data-unfold-tape />
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <div className="flex-1 text-center sm:text-left">
-                    <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[18px] leading-[28px]" data-unfold-text>
+              <div className="relative w-full p-4 sm:p-5 rounded-[8px] border border-[#c8a96e]/30 shadow-[0_6px_18px_rgba(0,0,0,0.12)] rotate-[-1deg]" style={{ backgroundImage: "linear-gradient(153.99deg, rgb(250, 246, 236) 0%, rgb(245, 238, 216) 100%)" }} data-unfold-paper>
+                <div className="absolute bg-[#ffd54f] h-[24px] w-[58px] left-1/2 -translate-x-1/2 -top-3 opacity-80 rounded-[2px] shadow-xs pointer-events-none" data-unfold-tape />
+                <div className="flex flex-row items-center gap-3.5 sm:gap-4 pt-1">
+                  <div className="flex-1 text-left">
+                    <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48]" data-unfold-text>
                       Since then, I&apos;ve been designing apps, websites, and growing as a
                     </p>
-                    <p className="font-['Architects_Daughter'] text-[#f61284] text-[18px] leading-[28px]" data-unfold-text>
+                    <p className="font-['Architects_Daughter'] text-[#f61284] text-[16px] sm:text-[18.5px] leading-[1.48]" data-unfold-text>
                       Product &amp; UI/UX designer.
                     </p>
                   </div>
-                  <div className="w-[90px] h-[105px] rounded-[10px] border border-white shadow-sm overflow-hidden shrink-0" data-unfold-photo>
+                  <div className="w-[90px] h-[106px] sm:w-[106px] sm:h-[120px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[2.5deg]" data-unfold-photo>
                     <img src="/assets/about/card-9.png" alt="Product designer" className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -750,10 +766,12 @@ export default function AboutPage() {
         </div>
 
         {/* Travel Collages (Mobile Hanging Clothesline) */}
-        <div className="w-full px-2 py-8 flex flex-col items-center" data-cursor-key="about-travel">
-          <h2 className="font-['Architects_Daughter'] text-[28px] text-black text-center mb-2">Travelling all around</h2>
-          <div className="w-[70px] h-[55px] -scale-y-100 rotate-[-10deg] mb-4 pointer-events-none">
-            <img src="/assets/about/arrow-travel.svg" alt="" className="w-full h-full object-contain" />
+        <div data-reveal className="w-full pt-8 pb-4 flex flex-col items-center" data-cursor-key="about-travel">
+          <div className="flex items-center justify-center gap-3 px-4 mb-2">
+            <h2 className="font-['Architects_Daughter'] text-[28px] sm:text-[32px] text-black text-center">Travelling all around</h2>
+            <div className="w-[56px] h-[42px] -scale-y-100 rotate-[-10deg] pointer-events-none shrink-0">
+              <img src="/assets/about/arrow-travel.svg" alt="" className="w-full h-full object-contain" />
+            </div>
           </div>
           <MobileHangingClothesline
             photos={TRAVEL_HANGING_PHOTOS}
@@ -763,10 +781,12 @@ export default function AboutPage() {
         </div>
 
         {/* Contemporary Artist (Mobile Hanging Clothesline) */}
-        <div className="w-full px-2 py-8 flex flex-col items-center" data-cursor-key="about-art">
-          <h2 className="font-['Architects_Daughter'] text-[28px] text-black text-center mb-2">Contemporary Artist</h2>
-          <div className="w-[70px] h-[55px] -scale-y-100 rotate-[-10deg] mb-4 pointer-events-none">
-            <img src="/assets/about/arrow-art.svg" alt="" className="w-full h-full object-contain" />
+        <div data-reveal className="w-full pt-4 pb-8 flex flex-col items-center" data-cursor-key="about-art">
+          <div className="flex items-center justify-center gap-3 px-4 mb-2">
+            <h2 className="font-['Architects_Daughter'] text-[28px] sm:text-[32px] text-black text-center">Contemporary Artist</h2>
+            <div className="w-[56px] h-[42px] -scale-y-100 rotate-[-10deg] pointer-events-none shrink-0">
+              <img src="/assets/about/arrow-art.svg" alt="" className="w-full h-full object-contain" />
+            </div>
           </div>
           <MobileHangingClothesline
             photos={ART_PAINTING_PHOTOS}

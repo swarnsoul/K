@@ -15,6 +15,7 @@ export default function SplashScreen() {
   const rafIdRef = useRef<number | null>(null);
   const timeoutIdsRef = useRef<NodeJS.Timeout[]>([]);
   const animsRef = useRef<Animation[]>([]);
+  const listenersCleanupRef = useRef<(() => void) | null>(null);
 
   const cleanup = useCallback(() => {
     timeoutIdsRef.current.forEach(clearTimeout);
@@ -31,6 +32,10 @@ export default function SplashScreen() {
       }
     });
     animsRef.current = [];
+    if (listenersCleanupRef.current) {
+      listenersCleanupRef.current();
+      listenersCleanupRef.current = null;
+    }
   }, []);
 
   const finishSplash = useCallback(() => {
@@ -292,6 +297,16 @@ export default function SplashScreen() {
     window.addEventListener("touchstart", handleSkip);
     window.addEventListener("keydown", handleSkip);
 
+    const removeAllListeners = () => {
+      window.removeEventListener("wheel", blockScroll);
+      window.removeEventListener("touchmove", blockScroll);
+      window.removeEventListener("pointerdown", handleSkip);
+      window.removeEventListener("mousedown", handleSkip);
+      window.removeEventListener("touchstart", handleSkip);
+      window.removeEventListener("keydown", handleSkip);
+    };
+    listenersCleanupRef.current = removeAllListeners;
+
     // 3. Font Loading & Two rAFs Paint Preparation
     const startSequence = async () => {
       const fontTimeout = new Promise<void>((resolve) =>
@@ -377,12 +392,6 @@ export default function SplashScreen() {
     timeoutIdsRef.current.push(tSafety);
 
     return () => {
-      window.removeEventListener("wheel", blockScroll);
-      window.removeEventListener("touchmove", blockScroll);
-      window.removeEventListener("pointerdown", handleSkip);
-      window.removeEventListener("mousedown", handleSkip);
-      window.removeEventListener("touchstart", handleSkip);
-      window.removeEventListener("keydown", handleSkip);
       cleanup();
     };
   }, [finishSplash, cleanup]);

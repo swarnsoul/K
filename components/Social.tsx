@@ -237,55 +237,61 @@ export function MobileSocial() {
   return (
     <section
       id="about"
-      className="relative w-full bg-transparent border-b border-black py-10 sm:py-14 md:py-16 px-4 sm:px-6 md:px-8 flex flex-col items-center overflow-visible"
+      className="relative w-full bg-transparent border-b border-black py-12 sm:py-14 md:py-16 px-4 sm:px-6 md:px-8 flex flex-col items-center overflow-visible"
     >
       <div className="w-full max-w-[890px] flex flex-col lg:flex-row items-center justify-between gap-8 sm:gap-10">
-        {/* Left Side: Green Scalloped Sticker & Pen */}
-        <div className="w-full max-w-[360px] sm:max-w-[420px] h-[340px] sm:h-[390px] relative shrink-0 overflow-visible">
+        {/* Left Side: Green Scalloped Sticker & Pen (vertically balanced inside scallop!) */}
+        <div
+          data-reveal="scale"
+          className="w-full max-w-[335px] sm:max-w-[385px] aspect-[384/367] relative shrink-0 overflow-visible flex items-center justify-center"
+        >
           {/* Scalloped Green BG */}
           <img
             src="/assets/union-1.svg"
             alt="Curiosity badge background"
-            className="absolute inset-0 w-full h-full block"
+            className="absolute inset-0 w-full h-full block pointer-events-none select-none"
           />
 
-          {/* Top Text */}
-          <div className="absolute left-[24px] right-[24px] top-[40px] sm:top-[50px] flex items-center justify-center text-center">
-            <p className="font-['Architects_Daughter'] text-[26px] sm:text-[32px] md:text-[36px] leading-tight text-black">
+          {/* Centered Copy Group */}
+          <div className="relative z-10 px-8 sm:px-10 flex flex-col items-center justify-center text-center gap-4">
+            <p className="font-['Architects_Daughter'] text-[27px] sm:text-[33px] leading-[1.2] text-black">
               You scrolled this far for a reason.
             </p>
-          </div>
-
-          {/* Bottom Text */}
-          <div className="absolute left-[24px] right-[24px] bottom-[35px] sm:bottom-[45px] flex items-center justify-center text-center">
-            <p className="font-['Almarena_Neue',sans-serif] font-normal text-[16px] sm:text-[18px] leading-snug text-[#225432]">
+            <p className="font-['Almarena_Neue',sans-serif] font-normal text-[16px] sm:text-[18px] leading-[1.45] text-[#225432] max-w-[260px]">
               Let&apos;s turn that curiosity into a conversation.
             </p>
           </div>
 
-          {/* Pen Tool Illustration - Fully visible inside container bounds */}
-          <div className="absolute right-1 sm:right-2 -top-4 sm:-top-5 w-[65px] sm:w-[75px] h-[65px] sm:h-[75px] rotate-[-100deg] pointer-events-none select-none z-20">
-            <img
-              src="/assets/pen-tool.png"
-              alt="Pen tool illustration"
-              className="w-full h-full object-contain"
-            />
+          {/* Pen Tool Illustration - Floating smoothly */}
+          <div className="absolute right-0 sm:right-1 -top-4 sm:-top-5 w-[64px] sm:w-[76px] h-[64px] sm:h-[76px] pointer-events-none select-none z-20 animate-gentle-float">
+            <div className="w-full h-full rotate-[-100deg]">
+              <img
+                src="/assets/pen-tool.png"
+                alt="Pen tool illustration"
+                className="w-full h-full object-contain"
+              />
+            </div>
           </div>
         </div>
 
         {/* Right Side: Social Media Channels */}
         <div className="w-full max-w-[420px] flex flex-col justify-end">
           {socialLinks.map((link, idx) => (
-            <div key={idx} className="flex flex-col group relative">
+            <div
+              key={idx}
+              data-reveal
+              data-reveal-delay={((idx % 5) + 1).toString()}
+              className="flex flex-col group relative"
+            >
               <a
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`min-h-[48px] flex items-center justify-between gap-3 px-3 py-2 rounded-[12px] no-squiggle transition-all duration-200 ease-out ${link.hoverBgClass}`}
+                className={`min-h-[52px] flex items-center justify-between gap-3.5 px-3 py-2.5 rounded-[14px] no-squiggle transition-all duration-200 ease-out active:scale-[0.985] ${link.hoverBgClass}`}
                 data-cursor-key={link.cursorKey}
               >
                 <div
-                  className={`w-[32px] sm:w-[36px] h-[32px] sm:h-[36px] rounded-[6px] overflow-hidden shrink-0 transition-all duration-200 ease-out group-hover:scale-105 ${link.iconRotate} ${link.iconGlowClass}`}
+                  className={`w-[34px] sm:w-[37px] h-[34px] sm:h-[37px] rounded-[8px] overflow-hidden shrink-0 transition-all duration-200 ease-out group-hover:scale-105 ${link.iconRotate} ${link.iconGlowClass}`}
                 >
                   <img
                     src={link.icon}

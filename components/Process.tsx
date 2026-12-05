@@ -138,8 +138,8 @@ function TypewriterHeading({
         }
 
         const prevItem = HEADING_DATA.flatItems[nextIndex - 1];
-        let delay = 45 + (Math.random() * 30 - 15);
-        if (prevItem?.pauseAfter) delay += prevItem.pauseAfter;
+        let delay = isMobile ? 16 + Math.random() * 10 : 45 + (Math.random() * 30 - 15);
+        if (prevItem?.pauseAfter) delay += isMobile ? 90 : prevItem.pauseAfter;
 
         timerRef.current = setTimeout(() => { step(nextIndex + 1); }, delay);
       };
@@ -782,9 +782,17 @@ export function DesktopProcess() {
 }
 
 // ─── Mobile & Tablet Responsive Process Section ──────────────────────────────
+const STEP_FOLDER_COLORS = [
+  { bg: "#468CC6", tab: "#3878AE", glow: "rgba(70, 140, 198, 0.28)" },
+  { bg: "#E08B0E", tab: "#C37606", glow: "rgba(224, 139, 14, 0.28)" },
+  { bg: "#CF1A64", tab: "#AE1152", glow: "rgba(207, 26, 100, 0.28)" },
+  { bg: "#8364FC", tab: "#6B4AE8", glow: "rgba(131, 100, 252, 0.28)" },
+];
+
 export function MobileProcess() {
   const sectionRef = useRef<HTMLElement>(null);
   const mobileTagRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
@@ -841,8 +849,31 @@ export function MobileProcess() {
     };
   }, []);
 
+  const currentStep = PROCESS_STEPS[activeStep];
+  const currentTheme = STEP_FOLDER_COLORS[activeStep];
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const diff = touchStartXRef.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) {
+        setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length);
+      } else {
+        setActiveStep((prev) => (prev - 1 + PROCESS_STEPS.length) % PROCESS_STEPS.length);
+      }
+    }
+    touchStartXRef.current = null;
+  };
+
   return (
-    <section ref={sectionRef} className="relative w-full bg-white py-8 sm:py-10 px-4 sm:px-6 md:px-8 flex flex-col items-center overflow-hidden">
+    <section
+      ref={sectionRef}
+      className="relative w-full bg-white py-10 sm:py-12 px-4 sm:px-6 md:px-8 flex flex-col items-center overflow-hidden"
+    >
       {/* Dotted background */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -854,22 +885,22 @@ export function MobileProcess() {
         }}
       />
 
-      <div className="relative z-10 w-full max-w-[700px] flex flex-col gap-5 sm:gap-7">
+      <div className="relative z-10 w-full max-w-[700px] flex flex-col gap-6 sm:gap-7">
         {/* Heading */}
         <TypewriterHeading
-          className="font-['Architects_Daughter'] text-[24px] sm:text-[30px] md:text-[36px] leading-tight text-black"
+          className="font-['Architects_Daughter'] text-[25px] sm:text-[31px] md:text-[36px] leading-[1.32] text-black"
           isMobile={true}
         />
 
         {/* Badge with animated cursor tail */}
-        <div className="relative self-start">
+        <div data-reveal className="relative self-start">
           <div
-            className="px-4 py-2 text-white font-['Architects_Daughter'] text-[18px] sm:text-[20px]"
+            className="px-4 py-2 text-white font-['Architects_Daughter'] text-[17px] sm:text-[20px]"
             style={{
               backgroundColor: BRAND_PURPLE,
-              borderRadius: 6,
-              border: "0.65px solid white",
-              boxShadow: "0px 2.37px 5.92px rgba(0,0,0,0.25)",
+              borderRadius: 8,
+              border: "0.75px solid white",
+              boxShadow: "0px 3px 8px rgba(131,100,252,0.28)",
             }}
           >
             Common steps for most projects
@@ -887,90 +918,119 @@ export function MobileProcess() {
           </div>
         </div>
 
-        {/* Interactive Step Switcher for Mobile */}
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-          {PROCESS_STEPS.map((step, idx) => (
-            <button
-              key={step.id}
-              onClick={() => setActiveStep(idx)}
-              className="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer"
-              style={{
-                backgroundColor: activeStep === idx ? BRAND_PURPLE : "#f3f0ff",
-                color: activeStep === idx ? "white" : "#4a3f7a",
-                boxShadow: activeStep === idx ? "0 2px 8px rgba(131,100,252,0.3)" : "none",
-              }}
-            >
-              Step {idx + 1}
-            </button>
-          ))}
+        {/* Interactive Step Pills (with Short Labels) */}
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          {PROCESS_STEPS.map((step, idx) => {
+            const isActive = activeStep === idx;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => setActiveStep(idx)}
+                className="min-h-[40px] px-3.5 py-2 rounded-full text-[12.5px] sm:text-[13px] font-['Almarena_Neue',sans-serif] font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-95 flex items-center gap-1.5 shrink-0"
+                style={{
+                  backgroundColor: isActive ? STEP_FOLDER_COLORS[idx].bg : "#f4f1ff",
+                  color: isActive ? "#ffffff" : "#4a3f7a",
+                  boxShadow: isActive ? `0 4px 12px ${STEP_FOLDER_COLORS[idx].glow}` : "none",
+                }}
+              >
+                <span className="opacity-75 font-mono text-[11px]">0{idx + 1}</span>
+                <span>{step.shortLabel}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Active Step Card - Level, upright, centered, fitting screen width */}
-        <div className="relative w-full flex flex-col items-center my-2">
-          <div className="w-full relative flex items-center justify-center py-2 overflow-visible">
-            {/* The Folder SVG + Text */}
+        {/* Swipeable Animated Folder Card (clean upright silhouette, zero duplicate list below) */}
+        <div
+          data-reveal="scale"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="w-full flex flex-col items-center"
+        >
+          <div
+            key={currentStep.id}
+            className="w-full max-w-[460px] animate-step-in"
+          >
+            {/* Folder Tab */}
+            <div className="flex items-end justify-between pl-4 pr-2">
+              <div
+                className="h-[26px] px-4 rounded-t-[12px] flex items-center gap-2 transition-colors duration-300"
+                style={{ backgroundColor: currentTheme.tab }}
+              >
+                <span className="font-mono text-[11px] font-bold text-white/90 tracking-wider">
+                  STEP 0{activeStep + 1}
+                </span>
+              </div>
+              <span className="font-['Almarena_Neue',sans-serif] text-[11.5px] text-[#4a3f7a]/70 pb-1">
+                Swipe or tap tabs
+              </span>
+            </div>
+
+            {/* Folder Body */}
             <div
-              className="relative overflow-visible"
+              className="w-full rounded-[20px] rounded-tl-[6px] p-6 sm:p-7 text-white relative overflow-hidden transition-colors duration-300"
               style={{
-                width: "min(320px, 86vw)",
-                height: "calc(min(320px, 86vw) * (328.7 / 383.98))",
+                backgroundColor: currentTheme.bg,
+                boxShadow: `0 14px 32px ${currentTheme.glow}`,
               }}
             >
-              {/* Folder SVG rotated -12deg so the folder sits level and upright */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={PROCESS_STEPS[activeStep].svg}
-                alt=""
-                className="w-full h-full object-contain"
-                style={{ transform: "rotate(-12deg)" }}
+              {/* Subtle Paper Fold Accent */}
+              <div
+                className="absolute right-0 top-0 w-24 h-24 rounded-bl-full opacity-15 pointer-events-none"
+                style={{ backgroundColor: "#ffffff" }}
               />
 
-              {/* Text inside the folder - Level and horizontal */}
-              <div
-                className="absolute inset-0 flex items-center justify-center p-4 text-white text-center pointer-events-none"
-              >
-                <div className="flex flex-col gap-2 max-w-[240px] pt-1">
-                  <h4 className="font-['Almarena_Neue',sans-serif] font-extrabold text-[16px] sm:text-[17px] leading-snug">
-                    {PROCESS_STEPS[activeStep].title}
+              <div className="relative z-10 flex flex-col gap-3 min-h-[168px] justify-between">
+                <div className="flex flex-col gap-2.5">
+                  <h4 className="font-['Almarena_Neue',sans-serif] font-extrabold text-[19px] sm:text-[21px] leading-[1.3]">
+                    {currentStep.title}
                   </h4>
-                  <p className="font-['Almarena_Neue'] text-[14px] leading-relaxed opacity-95">
-                    {PROCESS_STEPS[activeStep].body}
+                  <p className="font-['Almarena_Neue',sans-serif] text-[14.5px] sm:text-[15.5px] leading-[1.6] text-white/95">
+                    {currentStep.body}
                   </p>
+                </div>
+
+                {/* Bottom Step Navigation Controls */}
+                <div className="flex items-center justify-between pt-3 mt-1 border-t border-white/20">
+                  <div className="flex items-center gap-1.5">
+                    {PROCESS_STEPS.map((s, i) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-label={`Go to step ${i + 1}`}
+                        onClick={() => setActiveStep(i)}
+                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                          activeStep === i ? "w-6 bg-white" : "w-2 bg-white/40 hover:bg-white/65"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Previous step"
+                      onClick={() =>
+                        setActiveStep((prev) => (prev - 1 + PROCESS_STEPS.length) % PROCESS_STEPS.length)
+                      }
+                      className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center text-white text-sm transition-all cursor-pointer"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next step"
+                      onClick={() => setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length)}
+                      className="w-9 h-9 rounded-full bg-white/25 hover:bg-white/35 active:scale-90 flex items-center justify-center text-white text-sm transition-all cursor-pointer"
+                    >
+                      →
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* All Steps Summary List below */}
-        <div className="flex flex-col gap-3 mt-1">
-          {PROCESS_STEPS.map((step, idx) => (
-            <div
-              key={step.id}
-              onClick={() => setActiveStep(idx)}
-              className="cursor-pointer p-4 rounded-xl border transition-all flex items-start gap-4"
-              style={{
-                borderColor: activeStep === idx ? BRAND_PURPLE : "#e5e7eb",
-                backgroundColor: activeStep === idx ? "#faf8ff" : "white",
-              }}
-            >
-              <div
-                className="w-3.5 h-3.5 rounded-full shrink-0 mt-1"
-                style={{
-                  backgroundColor:
-                    idx === 0 ? "#468CC6" : idx === 1 ? "#D97706" : idx === 2 ? "#CF1A64" : "#8830A0",
-                }}
-              />
-              <div className="flex flex-col gap-1">
-                <h4 className="font-['Almarena_Neue',sans-serif] font-bold text-[15px] sm:text-[16px] text-black">
-                  {step.title}
-                </h4>
-                <p className="font-['Almarena_Neue'] text-[14px] text-[#4a3f7a] leading-relaxed">
-                  {step.body}
-                </p>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </section>

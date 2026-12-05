@@ -110,6 +110,14 @@ function getTypingProgress(t: number, tStart: number, tDuration: number, fullTex
   };
 }
 
+interface CursorTrailDot {
+  dx: number;
+  dy: number;
+  opacity: number;
+  scale: number;
+  rotation: number;
+}
+
 interface CursorViewProps {
   id: string;
   name: string;
@@ -121,11 +129,13 @@ interface CursorViewProps {
   opacity?: number;
   tagScale?: number;
   rotation?: number;
+  trail?: CursorTrailDot[];
 }
 
 export default function HeroBuildIntro() {
   const [active, setActive] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
+  const [viewportWidth, setViewportWidth] = useState(1440);
   const [elapsed, setElapsed] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -193,6 +203,7 @@ export default function HeroBuildIntro() {
 
     const checkViewport = () => {
       setIsDesktop(window.innerWidth >= 1280);
+      setViewportWidth(window.innerWidth);
     };
     checkViewport();
     window.addEventListener("resize", checkViewport, { passive: true });
@@ -323,7 +334,7 @@ export default function HeroBuildIntro() {
               { id: "pen_drop", time: 3.5, fn: () => audioRef.current?.playClack() },
               { id: "outlines_fade", time: 7.0, fn: () => audioRef.current?.playAirySwoosh() },
               { id: "flock_swell", time: 7.6, fn: () => { audioRef.current?.playFlockSwell(); audioRef.current?.startFlockShimmer(); } },
-              { id: "flock_exit_pop", time: 10.6, fn: () => audioRef.current?.playExitPop() },
+              { id: "flock_exit_pop", time: 10.1, fn: () => audioRef.current?.playExitPop() },
             ]
           : [
               { id: "m_arrive", time: 0.05, fn: () => audioRef.current?.playCursorsArriving() },
@@ -340,7 +351,7 @@ export default function HeroBuildIntro() {
               { id: "m_portrait_drop", time: 3.5, fn: () => audioRef.current?.playImageDrop() },
               { id: "m_outlines_fade", time: 7.0, fn: () => audioRef.current?.playAirySwoosh() },
               { id: "m_flock_swell", time: 7.6, fn: () => { audioRef.current?.playFlockSwell(); audioRef.current?.startFlockShimmer(); } },
-              { id: "m_flock_exit_pop", time: 10.6, fn: () => audioRef.current?.playExitPop() },
+              { id: "m_flock_exit_pop", time: 10.1, fn: () => audioRef.current?.playExitPop() },
             ];
 
         timelineAudioEvents.forEach(({ id, time, fn }) => {
@@ -361,8 +372,8 @@ export default function HeroBuildIntro() {
           markHeroBuildDone();
         }
 
-        // At 11.0s: entire flock has smoothly exited top-left -> complete unmount
-        if (currentSec >= 11.0) {
+        // At 10.5s: entire flock has smoothly exited past top-left viewport edge -> complete unmount
+        if (currentSec >= 10.5) {
           finish();
           return;
         }
@@ -404,13 +415,13 @@ export default function HeroBuildIntro() {
     <>
       <div
         id="hero-build-overlay"
-        className="fixed inset-0 pointer-events-none z-40 overflow-hidden select-none"
+        className="fixed inset-0 pointer-events-none z-[70] overflow-hidden select-none"
         aria-hidden="true"
       >
         {isDesktop ? (
-          <DesktopBuildScene elapsed={elapsed} />
+          <DesktopBuildScene elapsed={elapsed} viewportWidth={viewportWidth} />
         ) : (
-          <MobileBuildScene elapsed={elapsed} />
+          <MobileBuildScene elapsed={elapsed} viewportWidth={viewportWidth} />
         )}
       </div>
 
@@ -453,7 +464,13 @@ export default function HeroBuildIntro() {
 // DESKTOP BUILD SCENE (Exact 1440px Canvas Coordinates)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function DesktopBuildScene({ elapsed }: { elapsed: number }) {
+function DesktopBuildScene({
+  elapsed,
+  viewportWidth,
+}: {
+  elapsed: number;
+  viewportWidth: number;
+}) {
   // Outlines fade out cleanly between 7.0s and 7.6s
   const outlineOpacity =
     elapsed >= 7.0 ? Math.max(0, 1 - (elapsed - 7.0) / 0.6) : 1;
@@ -522,8 +539,8 @@ function DesktopBuildScene({ elapsed }: { elapsed: number }) {
   // 9. PEN TOOL (Sam: drops by 3.5s)
   const showPenTool = elapsed >= 3.5;
 
-  // 10. CURSORS CHOREOGRAPHY (Dense Build -> 18 Tumbling Arrows Clustering & Hopping)
-  const cursors = getDesktopCollaboratorCursors(elapsed, {
+  // 10. CURSORS CHOREOGRAPHY (Dense Build -> Smooth Gather, Hover Swirl, Curved Top-Left Exit)
+  const cursors = getDesktopCollaboratorCursors(elapsed, viewportWidth, {
     navDrag,
     portraitDrag,
     railDrag,
@@ -1065,28 +1082,162 @@ const BASE_ANGLES = [
   15, 145, 265, 330, 95, 175,
 ];
 
-// 5 Hop Points across the hero
-const HOP_TARGETS = [
-  { x: 1050, y: 480 }, // 0: Initial gather point (8.4s)
-  { x: 680, y: 420 },  // 1: Over Portrait (8.8s)
-  { x: 1040, y: 400 }, // 2: Over Product Designer Pill (9.2s)
-  { x: 1020, y: 560 }, // 3: Over Tagline Card (9.6s)
-  { x: 350, y: 570 },  // 4: Over UI/UX Pill (10.0s)
-  { x: 920, y: 260 },  // 5: Across Heading (10.4s)
-  { x: -180, y: -160 },// 6: Stream exit top-left (11.0s)
-];
+interface FlockConfig {
+  idPrefix: string;
+  count: number;
+  anchors: Array<{ x: number; y: number }>;
+  gatherCenter: { x: number; y: number };
+  hoverMid: { x: number; y: number };
+  hoverEnd: { x: number; y: number };
+  exitControl: { x: number; y: number };
+  exitTarget: { x: number; y: number };
+  orbitBaseRx: number;
+  orbitBaseRy: number;
+  bloomRadius: number;
+  toScreen: (x: number, y: number) => { sx: number; sy: number };
+}
 
-// Initial scatter points across the entire hero for t = 7.6s -> 8.0s
-const SCATTER_POINTS = [
-  { x: 180, y: 120 }, { x: 1280, y: 100 }, { x: 650, y: 180 }, { x: 280, y: 400 },
-  { x: 1200, y: 450 }, { x: 520, y: 620 }, { x: 880, y: 680 }, { x: 140, y: 720 },
-  { x: 1340, y: 740 }, { x: 420, y: 260 }, { x: 980, y: 220 }, { x: 740, y: 500 },
-  { x: 310, y: 640 }, { x: 1100, y: 620 }, { x: 220, y: 300 }, { x: 1150, y: 320 },
-  { x: 600, y: 780 }, { x: 800, y: 140 },
-];
+function sampleFlockPoint(
+  i: number,
+  t: number,
+  elapsedAtStart: number,
+  cfg: FlockConfig
+): { x: number; y: number; rot: number; activeTrail: boolean } {
+  const {
+    count,
+    anchors,
+    gatherCenter,
+    hoverMid,
+    hoverEnd,
+    exitControl,
+    exitTarget,
+    orbitBaseRx,
+    orbitBaseRy,
+    bloomRadius,
+  } = cfg;
+
+  const anchor = anchors[i % anchors.length];
+  const isCompanion = i >= anchors.length;
+  const phase = (i / count) * Math.PI * 2;
+  const orbitDir = i % 2 === 0 ? 1 : -1;
+  const orbitSpeed = 4.6 + (i % 4) * 0.65;
+  const angle = phase + t * orbitSpeed * orbitDir;
+
+  // Breathing elliptical orbit inside the swirling cluster
+  const rx = orbitBaseRx + Math.sin(t * 4.1 + i * 1.7) * (orbitBaseRx * 0.42);
+  const ry = orbitBaseRy + Math.cos(t * 3.5 + i * 1.3) * (orbitBaseRy * 0.42);
+  const swirlDx = Math.cos(angle) * rx;
+  const swirlDy = Math.sin(angle) * ry;
+
+  let cx = gatherCenter.x;
+  let cy = gatherCenter.y;
+  let swirlWeight = 1.0;
+
+  if (t < 0.78) {
+    // Phase 1: Gather inward smoothly from actual resting positions along gentle curves
+    const p = Math.max(0, t) / 0.78;
+    const easeP = easeInOut(p);
+    const companionBloom = isCompanion ? Math.sin(Math.min(1, p * 1.4) * Math.PI) * bloomRadius : 0;
+    const bloomAngle = phase * 1.3 + i;
+    const startX = anchor.x + Math.cos(bloomAngle) * companionBloom;
+    const startY = anchor.y + Math.sin(bloomAngle) * companionBloom;
+
+    const midCtrl = {
+      x: lerp(startX, gatherCenter.x, 0.45) + (i % 2 === 0 ? -28 : 28),
+      y: lerp(startY, gatherCenter.y, 0.45) - 24,
+    };
+    const pathPt = quadraticBezier(
+      { x: startX, y: startY },
+      midCtrl,
+      gatherCenter,
+      easeP
+    );
+    cx = pathPt.x;
+    cy = pathPt.y;
+    swirlWeight = easeOutCubic(p);
+  } else if (t < 1.58) {
+    // Phase 2 (~0.8s): Hover & swirl smoothly passing near portrait and heading
+    const hp = easeInOut((t - 0.78) / 0.8);
+    const drift = quadraticBezier(gatherCenter, hoverMid, hoverEnd, hp);
+    cx = drift.x;
+    cy = drift.y;
+    swirlWeight = 1.0;
+  } else {
+    // Phase 3 (~1.32s): Move together along ONE smooth accelerating curve toward top-left
+    const stagger = i * 0.014; // Tight cohesive comet stream
+    const exitTime = Math.max(0, t - 1.58 - stagger);
+    const u = Math.min(1.05, exitTime / 1.02);
+    const accel = Math.pow(u, 2.15); // Steady smooth acceleration off-screen
+    const curvePt = quadraticBezier(hoverEnd, exitControl, exitTarget, Math.min(1.25, accel));
+    cx = curvePt.x;
+    cy = curvePt.y;
+    // Narrow into a tight fluttering ribbon as it speeds up
+    swirlWeight = 1 - easeInOut(Math.min(1, u * 1.25)) * 0.72;
+  }
+
+  const x = cx + swirlDx * swirlWeight;
+  const y = cy + swirlDy * swirlWeight;
+  const rot = (BASE_ANGLES[i % BASE_ANGLES.length] + (elapsedAtStart + t) * TUMBLE_SPEEDS[i % TUMBLE_SPEEDS.length]) % 360;
+  return { x, y, rot, activeTrail: t > 0.75 };
+}
+
+function buildFlockArrows(
+  elapsed: number,
+  cfg: FlockConfig
+): CursorViewProps[] {
+  const flockElapsed = Math.max(0, elapsed - 7.6);
+  const arrows: CursorViewProps[] = [];
+  const trailOffsets = [0.032, 0.064, 0.098];
+  const trailAlphas = [0.36, 0.2, 0.09];
+  const trailScales = [0.76, 0.6, 0.44];
+
+  for (let i = 0; i < cfg.count; i++) {
+    const cur = sampleFlockPoint(i, flockElapsed, 7.6, cfg);
+    const { sx, sy } = cfg.toScreen(cur.x, cur.y);
+
+    // Stay 100% opaque while inside the visible viewport; fade ONLY after crossing viewport edge
+    let opacity = 1.0;
+    if (sx < -20 || sy < -20) {
+      const distPastEdge = Math.max(0, -20 - Math.min(sx, sy));
+      opacity = Math.max(0, 1 - distPastEdge / 26);
+    }
+    if (opacity <= 0.01) continue;
+
+    let trail: CursorTrailDot[] | undefined;
+    if (cur.activeTrail) {
+      trail = trailOffsets.map((dt, idx) => {
+        const past = sampleFlockPoint(i, Math.max(0, flockElapsed - dt), 7.6, cfg);
+        return {
+          dx: past.x - cur.x,
+          dy: past.y - cur.y,
+          opacity: trailAlphas[idx],
+          scale: trailScales[idx],
+          rotation: past.rot,
+        };
+      });
+    }
+
+    arrows.push({
+      id: `${cfg.idPrefix}-${i}`,
+      name: "",
+      color: DESKTOP_FLOCK_COLORS[i % DESKTOP_FLOCK_COLORS.length],
+      x: cur.x,
+      y: cur.y,
+      isIBeam: false,
+      actionText: "",
+      opacity,
+      tagScale: 0,
+      rotation: cur.rot,
+      trail,
+    });
+  }
+
+  return arrows;
+}
 
 function getDesktopCollaboratorCursors(
   elapsed: number,
+  viewportWidth: number,
   state: {
     navDrag: DragBoxState | null;
     portraitDrag: DragBoxState | null;
@@ -1099,8 +1250,8 @@ function getDesktopCollaboratorCursors(
     isDuplicating: boolean;
   }
 ): CursorViewProps[] {
-  // Name tags shrink smoothly away between 7.0s and 7.5s
-  const tagScale = elapsed < 7.0 ? 1 : Math.max(0, 1 - (elapsed - 7.0) / 0.5);
+  // Name tags shrink smoothly away between 7.0s and 7.45s
+  const tagScale = elapsed < 7.0 ? 1 : Math.max(0, 1 - (elapsed - 7.0) / 0.45);
   const isPostBuild = elapsed >= 7.5;
 
   // 1. KANAK (Purple #8364fc)
@@ -1273,114 +1424,44 @@ function getDesktopCollaboratorCursors(
     ];
   }
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // FLOCK ENDING (7.6s -> 11.0s): 18 Tumbling Arrows Clustering & Hopping
-  // ───────────────────────────────────────────────────────────────────────────
-  const flockElapsed = elapsed - 7.6; // 0.0s -> 3.4s
-  const arrows: CursorViewProps[] = [];
+  // FLOCK ENDING (7.6s -> 10.5s): Gather -> Hover & Swirl -> Accelerating Curved Exit
+  const canvasLeft = (viewportWidth - 1440) / 2;
+  const extraLeft = Math.max(0, canvasLeft);
 
-  for (let i = 0; i < 18; i++) {
-    const tumble = (BASE_ANGLES[i] + elapsed * TUMBLE_SPEEDS[i]) % 360;
-    const isStray = i >= 15; // 3 stray arrows lagging and crossing wide areas
-
-    let curX = 0;
-    let curY = 0;
-
-    // Stage 1: Scatter fast (0.0s -> 0.4s) & Rush into Dense Cluster (0.4s -> 0.8s)
-    if (flockElapsed < 0.8) {
-      if (flockElapsed < 0.35) {
-        // Scatter fast across the whole hero on erratic paths
-        const p = flockElapsed / 0.35;
-        const scatter = SCATTER_POINTS[i];
-        curX = lerp(SCATTER_POINTS[(i + 5) % 18].x, scatter.x, easeOutCubic(p));
-        curY = lerp(SCATTER_POINTS[(i + 5) % 18].y, scatter.y, easeOutCubic(p));
-      } else {
-        // Rush into one dense overlapping cluster about 60-80px wide
-        const p = (flockElapsed - 0.35) / 0.45;
-        const easeP = easeInOut(p);
-        const scatter = SCATTER_POINTS[i];
-        const angle = (i / 18) * Math.PI * 2 + flockElapsed * 4;
-        const radius = 12 + (i % 5) * 6; // Cluster width ~60-80px
-        const targetX = HOP_TARGETS[0].x + Math.cos(angle) * radius;
-        const targetY = HOP_TARGETS[0].y + Math.sin(angle) * radius;
-        curX = lerp(scatter.x, targetX, easeP);
-        curY = lerp(scatter.y, targetY, easeP);
-      }
-    }
-    // Stage 2: Dense Cluster Hopping quickly across 4-5 points (0.8s -> 2.8s)
-    else if (flockElapsed < 2.8) {
-      const hopTime = flockElapsed - 0.8; // 0.0s -> 2.0s
-      // 5 hops, ~0.4s per hop
-      const hopIdx = Math.min(4, Math.floor(hopTime / 0.4));
-      const localP = easeInOut((hopTime - hopIdx * 0.4) / 0.4);
-
-      const fromTarget = HOP_TARGETS[hopIdx];
-      const toTarget = HOP_TARGETS[hopIdx + 1];
-
-      // Swirling motion inside the cluster
-      const swirlSpeed = 6.0;
-      const swirlAngle = (i / 18) * Math.PI * 2 + hopTime * swirlSpeed + (i % 2 === 0 ? 1 : -1) * hopTime * 2;
-      const clusterRadius = 15 + (i % 4) * 7; // 30-70px dense cluster
-
-      const clusterCenterX = lerp(fromTarget.x, toTarget.x, localP);
-      const clusterCenterY = lerp(fromTarget.y, toTarget.y, localP);
-
-      if (isStray) {
-        // Stray arrows lag behind and cross wide areas
-        const strayOffset = Math.sin(hopTime * 4 + i) * 120;
-        const strayOffsetY = Math.cos(hopTime * 3 + i) * 90;
-        curX = clusterCenterX + strayOffset;
-        curY = clusterCenterY + strayOffsetY;
-      } else {
-        curX = clusterCenterX + Math.cos(swirlAngle) * clusterRadius;
-        curY = clusterCenterY + Math.sin(swirlAngle) * clusterRadius;
-      }
-    }
-    // Stage 3: Stretching into streaming line and exiting fast top-left (2.8s -> 3.4s)
-    else {
-      const exitTime = flockElapsed - 2.8; // 0.0s -> 0.6s
-      const streamLag = i * 0.022;
-      const effExitP = Math.max(0, (exitTime - streamLag) / 0.45);
-      const easeExit = easeInOut(Math.min(1, effExitP));
-
-      const startHop = HOP_TARGETS[5]; // Heading
-      const exitTarget = HOP_TARGETS[6]; // Top-left exit (-180, -160)
-
-      // Line offset along stream
-      const streamLineSpread = (i - 9) * 8;
-      curX = lerp(startHop.x + streamLineSpread, exitTarget.x, easeExit);
-      curY = lerp(startHop.y + streamLineSpread, exitTarget.y, easeExit);
-    }
-
-    // Arrows are removed/faded ONLY after they have physically left the screen (-40 boundary)
-    let opacity = 1.0;
-    if (curX < -40 || curY < -40) {
-      const distPastBoundary = Math.max(0, -40 - Math.min(curX, curY));
-      opacity = Math.max(0, 1 - distPastBoundary / 80);
-    }
-
-    arrows.push({
-      id: `desk-arrow-${i}`,
-      name: "",
-      color: DESKTOP_FLOCK_COLORS[i],
-      x: curX,
-      y: curY,
-      isIBeam: false,
-      actionText: "",
-      opacity,
-      tagScale: 0,
-      rotation: tumble,
-    });
-  }
-
-  return arrows;
+  return buildFlockArrows(elapsed, {
+    idPrefix: "desk-arrow",
+    count: 16,
+    anchors: [
+      { x: 353 + Math.sin(5) * 15, y: 584 + Math.cos(4) * 12 },   // 0: Kanak (UI/UX pill)
+      { x: 701 + Math.sin(3) * 15, y: 443 + Math.cos(3) * 15 },   // 1: Robin (Portrait)
+      { x: 1046 + Math.cos(4) * 15, y: 391 },                     // 2: Alex (Product pill)
+      { x: 444 + Math.sin(4) * 12, y: 402 + Math.cos(4) * 12 },   // 3: Sam (India/Pen)
+      { x: 1220 + Math.cos(3) * 12, y: 117 + Math.sin(3) * 10 },  // 4: Kai (Rail/Icons)
+      { x: 1100 + Math.sin(3) * 15, y: 560 + Math.cos(3) * 15 },  // 5: Dev (Tagline)
+    ],
+    gatherCenter: { x: 745, y: 355 },
+    hoverMid: { x: 845, y: 245 },
+    hoverEnd: { x: 720, y: 255 },
+    exitControl: { x: 280, y: 110 },
+    exitTarget: { x: -(extraLeft + 220), y: -110 },
+    orbitBaseRx: 28,
+    orbitBaseRy: 22,
+    bloomRadius: 34,
+    toScreen: (x, y) => ({ sx: canvasLeft + x, sy: y }),
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MOBILE BUILD SCENE (Responsive Fluid Layout < 1280px)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function MobileBuildScene({ elapsed }: { elapsed: number }) {
+function MobileBuildScene({
+  elapsed,
+  viewportWidth,
+}: {
+  elapsed: number;
+  viewportWidth: number;
+}) {
   const outlineOpacity =
     elapsed >= 7.0 ? Math.max(0, 1 - (elapsed - 7.0) / 0.6) : 1;
 
@@ -1407,8 +1488,8 @@ function MobileBuildScene({ elapsed }: { elapsed: number }) {
     "I design experiences that live at the edge of instinct and intention where every detail has a purpose.";
   const mobileBioText = getTypingProgress(elapsed, 3.2, 3.4, bioFullText);
 
-  // 4 Mobile Cursors -> 8 Mobile Tumbling Arrows in Flock
-  const cursors = getMobileCollaboratorCursors(elapsed, {
+  // 4 Mobile Cursors -> Smooth Gather, Hover Swirl, Curved Top-Left Exit
+  const cursors = getMobileCollaboratorCursors(elapsed, viewportWidth, {
     navDrag: mobileNavDrag,
     productDrag: mobileProductDrag,
     uiuxDrag: mobileUiuxDrag,
@@ -1417,8 +1498,11 @@ function MobileBuildScene({ elapsed }: { elapsed: number }) {
   });
 
   return (
-    <div className="relative w-full h-full flex justify-center px-4 overflow-hidden">
-      <div className="relative w-full max-w-[390px] h-[844px] shrink-0">
+    <div className="relative w-full h-full flex justify-center overflow-hidden">
+      <div
+        className="relative w-[390px] h-[844px] shrink-0 origin-top"
+        style={{ transform: "scale(min(1, calc((100vw - 8px) / 390)))" }}
+      >
         <div
           className="absolute inset-0 transition-opacity duration-300 pointer-events-none"
           style={{ opacity: outlineOpacity }}
@@ -1598,23 +1682,9 @@ function MobileBuildScene({ elapsed }: { elapsed: number }) {
   );
 }
 
-const MOBILE_HOP_TARGETS = [
-  { x: 300, y: 560 }, // 0: Bio area (8.4s)
-  { x: 195, y: 380 }, // 1: Portrait (8.8s)
-  { x: 90, y: 160 },  // 2: Product pill (9.2s)
-  { x: 250, y: 160 }, // 3: UI/UX pill (9.6s)
-  { x: 180, y: 100 }, // 4: Heading (10.0s)
-  { x: 195, y: 380 }, // 5: Portrait re-hop (10.4s)
-  { x: -100, y: -100 }, // 6: Exit top-left (11.0s)
-];
-
-const MOBILE_SCATTER_POINTS = [
-  { x: 60, y: 80 }, { x: 320, y: 100 }, { x: 195, y: 250 }, { x: 80, y: 480 },
-  { x: 310, y: 460 }, { x: 180, y: 700 }, { x: 60, y: 640 }, { x: 320, y: 680 },
-];
-
 function getMobileCollaboratorCursors(
   elapsed: number,
+  viewportWidth: number,
   state: {
     navDrag: DragBoxState | null;
     productDrag: DragBoxState | null;
@@ -1623,7 +1693,7 @@ function getMobileCollaboratorCursors(
     bioDrag: DragBoxState | null;
   }
 ): CursorViewProps[] {
-  const tagScale = elapsed < 7.0 ? 1 : Math.max(0, 1 - (elapsed - 7.0) / 0.5);
+  const tagScale = elapsed < 7.0 ? 1 : Math.max(0, 1 - (elapsed - 7.0) / 0.45);
   const isPostBuild = elapsed >= 7.5;
 
   let kanak = { x: -40, y: 80, isIBeam: false, actionText: "" };
@@ -1681,78 +1751,33 @@ function getMobileCollaboratorCursors(
     ];
   }
 
-  // Mobile Flock (8 tumbling arrows)
-  const flockElapsed = elapsed - 7.6;
-  const arrows: CursorViewProps[] = [];
+  // Mobile Flock (7.6s -> 10.5s): Gather -> Hover Swirl -> Accelerating Curved Exit
+  const mobileScale = Math.min(1, Math.max(0.5, (viewportWidth - 8) / 390));
+  const mobExitX = 195 - (viewportWidth / 2 + 160) / mobileScale;
+  const mobExitY = -160 / mobileScale;
 
-  for (let i = 0; i < 8; i++) {
-    const tumble = (BASE_ANGLES[i] + elapsed * TUMBLE_SPEEDS[i]) % 360;
-    let curX = 0;
-    let curY = 0;
-
-    if (flockElapsed < 0.8) {
-      if (flockElapsed < 0.35) {
-        const p = flockElapsed / 0.35;
-        const scatter = MOBILE_SCATTER_POINTS[i];
-        curX = lerp(MOBILE_SCATTER_POINTS[(i + 3) % 8].x, scatter.x, easeOutCubic(p));
-        curY = lerp(MOBILE_SCATTER_POINTS[(i + 3) % 8].y, scatter.y, easeOutCubic(p));
-      } else {
-        const p = (flockElapsed - 0.35) / 0.45;
-        const scatter = MOBILE_SCATTER_POINTS[i];
-        const angle = (i / 8) * Math.PI * 2 + flockElapsed * 4;
-        const targetX = MOBILE_HOP_TARGETS[0].x + Math.cos(angle) * 20;
-        const targetY = MOBILE_HOP_TARGETS[0].y + Math.sin(angle) * 20;
-        curX = lerp(scatter.x, targetX, easeInOut(p));
-        curY = lerp(scatter.y, targetY, easeInOut(p));
-      }
-    } else if (flockElapsed < 2.8) {
-      const hopTime = flockElapsed - 0.8;
-      const hopIdx = Math.min(4, Math.floor(hopTime / 0.4));
-      const localP = easeInOut((hopTime - hopIdx * 0.4) / 0.4);
-
-      const fromT = MOBILE_HOP_TARGETS[hopIdx];
-      const toT = MOBILE_HOP_TARGETS[hopIdx + 1];
-
-      const swirlAngle = (i / 8) * Math.PI * 2 + hopTime * 5.0;
-      const cX = lerp(fromT.x, toT.x, localP);
-      const cY = lerp(fromT.y, toT.y, localP);
-
-      curX = cX + Math.cos(swirlAngle) * 22;
-      curY = cY + Math.sin(swirlAngle) * 22;
-    } else {
-      const exitTime = flockElapsed - 2.8;
-      const streamLag = i * 0.024;
-      const effExitP = Math.max(0, (exitTime - streamLag) / 0.45);
-      const easeExit = easeInOut(Math.min(1, effExitP));
-
-      const startHop = MOBILE_HOP_TARGETS[5];
-      const exitTarget = MOBILE_HOP_TARGETS[6];
-
-      curX = lerp(startHop.x, exitTarget.x, easeExit);
-      curY = lerp(startHop.y, exitTarget.y, easeExit);
-    }
-
-    let opacity = 1.0;
-    if (curX < -30 || curY < -30) {
-      const dist = Math.max(0, -30 - Math.min(curX, curY));
-      opacity = Math.max(0, 1 - dist / 60);
-    }
-
-    arrows.push({
-      id: `mob-arrow-${i}`,
-      name: "",
-      color: DESKTOP_FLOCK_COLORS[i],
-      x: curX,
-      y: curY,
-      isIBeam: false,
-      actionText: "",
-      opacity,
-      tagScale: 0,
-      rotation: tumble,
-    });
-  }
-
-  return arrows;
+  return buildFlockArrows(elapsed, {
+    idPrefix: "mob-arrow",
+    count: 10,
+    anchors: [
+      { x: 250, y: 160 }, // 0: Kanak (UI/UX)
+      { x: 90, y: 160 },  // 1: Alex (Product)
+      { x: 240, y: 460 }, // 2: Kai (Portrait)
+      { x: 200, y: 690 }, // 3: Dev (Bio)
+    ],
+    gatherCenter: { x: 195, y: 310 },
+    hoverMid: { x: 225, y: 215 },
+    hoverEnd: { x: 165, y: 185 },
+    exitControl: { x: 55, y: 45 },
+    exitTarget: { x: mobExitX, y: mobExitY },
+    orbitBaseRx: 18,
+    orbitBaseRy: 14,
+    bloomRadius: 20,
+    toScreen: (x, y) => ({
+      sx: viewportWidth / 2 + (x - 195) * mobileScale,
+      sy: y * mobileScale,
+    }),
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1818,16 +1843,36 @@ function CollaboratorCursorView({
   opacity = 1,
   tagScale = 1,
   rotation = 0,
+  trail,
 }: CursorViewProps) {
   return (
     <div
-      className="absolute pointer-events-none z-50 transition-opacity duration-200"
+      className="absolute pointer-events-none z-50"
       style={{
         transform: `translate3d(${x}px, ${y}px, 0)`,
         willChange: "transform, opacity",
         opacity,
       }}
     >
+      {/* Short fading trail during swirl & curved exit */}
+      {trail?.map((t, idx) => (
+        <div
+          key={idx}
+          className="absolute left-0 top-0 pointer-events-none"
+          style={{
+            transform: `translate3d(${t.dx}px, ${t.dy}px, 0) scale(${t.scale}) rotate(${t.rotation}deg)`,
+            transformOrigin: "4px 4px",
+            opacity: t.opacity,
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M0.5 0.5L6.5 15.5L9.2 9.2L15.5 6.5L0.5 0.5Z"
+              fill={color}
+            />
+          </svg>
+        </div>
+      ))}
       {/* Pointer Graphic: Normal cursor size (16x16) with tumbling rotation */}
       {isIBeam ? (
         <div className="relative -top-2.5 -left-0.5 flex items-center">

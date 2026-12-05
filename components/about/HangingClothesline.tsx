@@ -507,7 +507,7 @@ export function HangingClothesline({
 
 // ─────────────────────────────────────────────────────────────────────────────
 // RESPONSIVE MOBILE CLOTHESLINE
-// Smooth horizontal scroll view with edge-touching rope & clothespins for mobile
+// Smooth horizontal scroll view with swaying polaroids, swipe cue & tap lightbox
 // ─────────────────────────────────────────────────────────────────────────────
 export function MobileHangingClothesline({
   photos,
@@ -518,70 +518,131 @@ export function MobileHangingClothesline({
   sectionTitle: string;
   cursorKey?: string;
 }) {
-  const containerMinW = Math.max(960, photos.length * 165);
+  const [activePhoto, setActivePhoto] = useState<PolaroidPhoto | null>(null);
+  const containerMinW = Math.max(1060, photos.length * 165);
 
   return (
-    <div
-      className="w-full select-none overflow-x-auto pb-6 px-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-      data-cursor-key={cursorKey}
-    >
-      <div className="relative h-[340px]" style={{ minWidth: `${containerMinW}px` }}>
-        {/* Full-width curved rope spanning edge to edge */}
-        <div className="absolute left-0 top-[24px] w-full pointer-events-none">
-          <svg viewBox={`0 0 ${containerMinW} 40`} preserveAspectRatio="none" className="w-full h-[26px]">
-            <path d={`M -10 14 Q ${containerMinW / 2} 30, ${containerMinW + 10} 18`} fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth="3" />
-            <path d={`M -10 12 Q ${containerMinW / 2} 28, ${containerMinW + 10} 16`} fill="none" stroke="#8F6438" strokeWidth="2.5" />
-            <path d={`M -10 11.5 Q ${containerMinW / 2} 27.5, ${containerMinW + 10} 15.5`} fill="none" stroke="#E0BC89" strokeWidth="1.2" strokeDasharray="4 6" opacity="0.85" />
-          </svg>
-        </div>
-
-        {/* Polaroid Cards */}
-        {photos.map((photo, i) => {
-          const topOffset = photo.topOffset || 12;
-          const leftPx = 24 + i * ((containerMinW - 180) / Math.max(1, photos.length - 1));
-
-          return (
-            <div
-              key={photo.id}
-              className="absolute transition-transform duration-300"
-              style={{
-                left: `${leftPx}px`,
-                top: `${24 + topOffset}px`,
-                width: "140px",
-                transformOrigin: "50% 0px",
-                transform: `rotate(${photo.initialRotate}deg)`,
-                zIndex: 10 + i,
-              }}
-            >
-              {/* Clothespin */}
-              <div className="absolute left-1/2 -translate-x-1/2 -top-[16px] w-[16px] h-[34px] z-20 pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
-                <img src="/assets/about/clothespin.svg" alt="" className="w-full h-full block" />
-              </div>
-
-              {/* Polaroid card */}
-              <div className="bg-[#FFFDF9] rounded-[3px] p-[8px] pb-[22px] border border-black/[0.08] shadow-[0_10px_20px_rgba(0,0,0,0.16)]">
-                {photo.isBlank ? (
-                  <div className="w-full aspect-square bg-[#1B1B1E] rounded-[2px] flex items-center justify-center">
-                    <span className="font-['Architects_Daughter'] text-[9px] text-[#A0A0A8]">Art Canvas</span>
-                  </div>
-                ) : (
-                  <div className="w-full aspect-square bg-[#EAE6DF] rounded-[1px] overflow-hidden">
-                    <img
-                      src={photo.src}
-                      alt={photo.alt || ""}
-                      className="w-full h-full object-cover block"
-                      style={{ objectPosition: photo.objectPosition || "center" }}
-                    />
-                  </div>
-                )}
-                <p className="mt-[6px] font-['Architects_Daughter'] text-[11px] text-[#2C2A29] text-center truncate">
-                  {photo.isBlank ? "Coming soon" : photo.caption}
-                </p>
-              </div>
-            </div>
-          );
-        })}
+    <div className="w-full flex flex-col items-center" data-cursor-key={cursorKey}>
+      {/* Clear Swipe & Tap Hint Pill */}
+      <div className="flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-white/75 border border-black/[0.08] shadow-2xs text-[11.5px] font-['Almarena_Neue',sans-serif] text-[#4a3f7a]">
+        <span>Tap any photo · Swipe line</span>
+        <span className="animate-swipe-cue inline-block">→</span>
       </div>
+
+      <div className="w-full select-none overflow-x-auto pb-5 px-0 snap-x snap-proximity [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="relative h-[300px]" style={{ minWidth: `${containerMinW}px` }}>
+          {/* Full-width curved rope spanning edge to edge */}
+          <div className="absolute left-0 top-[20px] w-full pointer-events-none">
+            <svg viewBox={`0 0 ${containerMinW} 40`} preserveAspectRatio="none" className="w-full h-[26px]">
+              <path d={`M -10 14 Q ${containerMinW / 2} 30, ${containerMinW + 10} 18`} fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth="3" />
+              <path d={`M -10 12 Q ${containerMinW / 2} 28, ${containerMinW + 10} 16`} fill="none" stroke="#8F6438" strokeWidth="2.5" />
+              <path d={`M -10 11.5 Q ${containerMinW / 2} 27.5, ${containerMinW + 10} 15.5`} fill="none" stroke="#E0BC89" strokeWidth="1.2" strokeDasharray="4 6" opacity="0.85" />
+            </svg>
+          </div>
+
+          {/* Polaroid Cards */}
+          {photos.map((photo, i) => {
+            const topOffset = photo.topOffset || 12;
+            const leftPx = 22 + i * ((containerMinW - 180) / Math.max(1, photos.length - 1));
+
+            return (
+              <div
+                key={photo.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${sectionTitle}: ${photo.caption || photo.alt || "Photo"}`}
+                onClick={() => !photo.isBlank && setActivePhoto(photo)}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && !photo.isBlank) {
+                    e.preventDefault();
+                    setActivePhoto(photo);
+                  }
+                }}
+                className="absolute snap-center cursor-pointer active:scale-95 transition-transform duration-200 focus:outline-none"
+                style={{
+                  left: `${leftPx}px`,
+                  top: `${20 + topOffset}px`,
+                  width: "142px",
+                  zIndex: 10 + i,
+                }}
+              >
+                {/* Clothespin */}
+                <div className="absolute left-1/2 -translate-x-1/2 -top-[16px] w-[16px] h-[34px] z-20 pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
+                  <img src="/assets/about/clothespin.svg" alt="" className="w-full h-full block" />
+                </div>
+
+                {/* Polaroid card with gentle continuous sway */}
+                <div
+                  className="bg-[#FFFDF9] rounded-[3px] p-[8px] pb-[22px] border border-black/[0.08] shadow-[0_10px_20px_rgba(0,0,0,0.16)]"
+                  style={
+                    {
+                      "--rot": `${photo.initialRotate}deg`,
+                      transformOrigin: "50% 0px",
+                      transform: `rotate(${photo.initialRotate}deg)`,
+                      animation: `polaroid-sway-${(i % 3) + 1} ${photo.swayDuration}s ease-in-out infinite alternate`,
+                      animationDelay: `${photo.swayDelay}s`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {photo.isBlank ? (
+                    <div className="w-full aspect-square bg-[#1B1B1E] rounded-[2px] flex items-center justify-center">
+                      <span className="font-['Architects_Daughter'] text-[9px] text-[#A0A0A8]">Art Canvas</span>
+                    </div>
+                  ) : (
+                    <div className="w-full aspect-square bg-[#EAE6DF] rounded-[1px] overflow-hidden">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt || ""}
+                        className="w-full h-full object-cover block"
+                        style={{ objectPosition: photo.objectPosition || "center" }}
+                      />
+                    </div>
+                  )}
+                  <p className="mt-[6px] font-['Architects_Daughter'] text-[11px] text-[#2C2A29] text-center truncate">
+                    {photo.isBlank ? "Coming soon" : photo.caption}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tap-to-Zoom Polaroid Lightbox Modal */}
+      {activePhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.caption || activePhoto.alt || "Polaroid photo"}
+          onClick={() => setActivePhoto(null)}
+          className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-md flex items-center justify-center p-6 animate-step-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[320px] bg-[#FFFDF9] rounded-[6px] p-4 pb-8 border border-black/10 shadow-[0_24px_60px_rgba(0,0,0,0.4)] rotate-[-1.5deg]"
+          >
+            <button
+              type="button"
+              onClick={() => setActivePhoto(null)}
+              aria-label="Close photo preview"
+              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#2d2a26] text-white flex items-center justify-center shadow-md cursor-pointer"
+            >
+              ✕
+            </button>
+            <div className="w-full aspect-square rounded-[3px] overflow-hidden bg-[#EAE6DF]">
+              <img
+                src={activePhoto.src}
+                alt={activePhoto.alt || ""}
+                className="w-full h-full object-cover"
+                style={{ objectPosition: activePhoto.objectPosition || "center" }}
+              />
+            </div>
+            <p className="mt-4 font-['Architects_Daughter'] text-[18px] text-[#2C2A29] text-center">
+              {activePhoto.caption}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

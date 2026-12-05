@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { onSplashDone } from "@/lib/splashSignal";
 
 interface PendulumItem {
@@ -568,95 +569,65 @@ export function FooterFloatingNav() {
 
 export function MobileHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Close drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  // Close drawer on Escape or tap outside
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    const handlePointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [mobileMenuOpen]);
+
+  const isWorkActive = pathname === "/" || pathname.startsWith("/work") || pathname.startsWith("/projects");
+  const isAboutActive = pathname === "/about";
 
   return (
-    <header className="sticky top-0 left-0 right-0 z-50 px-4 py-3 bg-white/95 backdrop-blur-md border-b border-gray-100 flex justify-center overflow-visible">
-      <div className="w-full max-w-[1024px] min-h-[48px] flex items-center justify-between relative overflow-visible">
-        {/* Logo */}
-        <Link
-          href="/"
-          className="w-[60px] h-[30px] relative shrink-0 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded no-squiggle"
-          data-cursor-key="nav-logo"
-        >
-          <img
-            src="/assets/logo-nav-vectorized.svg"
-            alt="Kanak Logo"
-            className="w-full h-full object-contain block"
-          />
-        </Link>
-
-        {/* Tablet Navigation (visible md to xl) */}
-        <nav className="hidden md:flex items-center gap-6">
+    <header
+      ref={headerRef}
+      className="sticky top-0 left-0 right-0 z-50 px-3 sm:px-5 pt-2.5 pb-1.5 flex justify-center pointer-events-none overflow-visible"
+    >
+      <div className="w-full max-w-[1024px] relative pointer-events-auto overflow-visible">
+        {/* Floating Glassmorphic Capsule Bar */}
+        <div className="w-full h-[52px] px-3.5 sm:px-5 bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-[18px] shadow-[0_6px_22px_rgba(0,0,0,0.08)] flex items-center justify-between relative overflow-visible">
+          {/* Logo */}
           <Link
-            href="/#work"
-            className="font-['Almarena_Neue',sans-serif] text-[15px] text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle"
-            data-cursor-key="nav-work"
+            href="/"
+            className="w-[58px] h-[29px] relative shrink-0 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded no-squiggle"
+            data-cursor-key="nav-logo"
           >
-            Work
-          </Link>
-          <a
-            href="/Kanak-Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-['Almarena_Neue',sans-serif] text-[15px] text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle"
-            data-cursor-key="nav-resume"
-          >
-            Resume
-          </a>
-          <Link
-            href="/about"
-            className="font-['Almarena_Neue',sans-serif] text-[15px] text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle"
-            data-cursor-key="nav-about"
-          >
-            About
-          </Link>
-          <Link
-            href="/#contact"
-            className="font-['Almarena_Neue',sans-serif] text-[15px] text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle"
-            data-cursor-key="nav-contact"
-          >
-            Contact
-          </Link>
-        </nav>
-
-        {/* Right side: Gold Rail + Hanging Icons & Mobile Toggle */}
-        <div className="flex items-center gap-2 sm:gap-3 overflow-visible">
-          <div className="scale-[0.82] sm:scale-100 origin-right overflow-visible">
-            <NavHangingUnit />
-          </div>
-
-          {/* Mobile Hamburger Toggle (< md) */}
-          <button
-            type="button"
-            aria-label="Toggle navigation menu"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden w-[40px] h-[40px] flex flex-col items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded shrink-0"
-          >
-            <span
-              className={`block w-5 h-0.5 bg-black transition-transform duration-200 ${
-                mobileMenuOpen ? "rotate-45 translate-y-2" : ""
-              }`}
+            <img
+              src="/assets/logo-nav-vectorized.svg"
+              alt="Kanak Logo"
+              className="w-full h-full object-contain block"
             />
-            <span
-              className={`block w-5 h-0.5 bg-black transition-opacity duration-200 ${
-                mobileMenuOpen ? "opacity-0" : ""
-              }`}
-            />
-            <span
-              className={`block w-5 h-0.5 bg-black transition-transform duration-200 ${
-                mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
-              }`}
-            />
-          </button>
-        </div>
+          </Link>
 
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden absolute top-[54px] left-0 right-0 bg-white rounded-[16px] shadow-[0px_8px_20px_rgba(0,0,0,0.15)] border border-gray-100 p-2 flex flex-col z-50">
+          {/* Tablet Navigation (visible md to xl) */}
+          <nav className="hidden md:flex items-center gap-6">
             <Link
               href="/#work"
-              onClick={() => setMobileMenuOpen(false)}
-              className="min-h-[44px] flex items-center px-4 font-['Almarena_Neue',sans-serif] text-[16px] text-black border-b border-gray-50 link-squiggle"
+              className="font-['Almarena_Neue',sans-serif] text-[15px] text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle"
+              data-cursor-key="nav-work"
             >
               Work
             </Link>
@@ -664,47 +635,156 @@ export function MobileHeader() {
               href="/Kanak-Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              className="min-h-[44px] flex items-center px-4 font-['Almarena_Neue',sans-serif] text-[16px] text-black border-b border-gray-50 link-squiggle"
+              className="font-['Almarena_Neue',sans-serif] text-[15px] text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle"
+              data-cursor-key="nav-resume"
             >
               Resume
             </a>
             <Link
               href="/about"
-              onClick={() => setMobileMenuOpen(false)}
-              className="min-h-[44px] flex items-center px-4 font-['Almarena_Neue',sans-serif] text-[16px] text-black border-b border-gray-50 link-squiggle"
+              className={`font-['Almarena_Neue',sans-serif] text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle ${
+                isAboutActive ? "text-[#8364fc] font-semibold" : "text-black"
+              }`}
+              data-cursor-key="nav-about"
             >
               About
             </Link>
             <Link
               href="/#contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="min-h-[44px] flex items-center px-4 font-['Almarena_Neue',sans-serif] text-[16px] text-black border-b border-gray-50 link-squiggle"
+              className="font-['Almarena_Neue',sans-serif] text-[15px] text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] rounded px-1 link-squiggle"
+              data-cursor-key="nav-contact"
             >
               Contact
             </Link>
-            <div className="pt-2 pb-1 px-4 flex items-center gap-4">
-              <a
-                href="https://www.linkedin.com/in/kanakprajapati/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-gray-700 hover:text-black font-['Almarena_Neue',sans-serif] no-squiggle"
-              >
-                <img src="/assets/nav-linkedin.png" alt="LinkedIn" className="w-5 h-5 rounded" />
-                LinkedIn
-              </a>
-              <a
-                href="https://www.behance.net/swarnsoul"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-gray-700 hover:text-black font-['Almarena_Neue',sans-serif] no-squiggle"
-              >
-                <img src="/assets/nav-behance.png" alt="Behance" className="w-5 h-5 rounded" />
-                Behance
-              </a>
+          </nav>
+
+          {/* Right side: Gold Rail + Hanging Icons & Mobile Toggle */}
+          <div className="flex items-center gap-1 sm:gap-3 overflow-visible">
+            <div className="scale-[0.72] sm:scale-[0.86] md:scale-100 origin-right overflow-visible -mr-1 sm:mr-0">
+              <NavHangingUnit />
             </div>
+
+            {/* Mobile Hamburger Toggle (< md) */}
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden w-[40px] h-[40px] rounded-[12px] hover:bg-black/[0.04] active:scale-95 flex flex-col items-center justify-center gap-[5px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8364fc] transition-all shrink-0"
+            >
+              <span
+                className={`block w-[18px] h-[1.8px] rounded-full bg-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  mobileMenuOpen ? "rotate-45 translate-y-[6.8px]" : ""
+                }`}
+              />
+              <span
+                className={`block w-[18px] h-[1.8px] rounded-full bg-black transition-all duration-200 ${
+                  mobileMenuOpen ? "opacity-0 scale-x-0" : ""
+                }`}
+              />
+              <span
+                className={`block w-[18px] h-[1.8px] rounded-full bg-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  mobileMenuOpen ? "-rotate-45 -translate-y-[6.8px]" : ""
+                }`}
+              />
+            </button>
           </div>
-        )}
+        </div>
+
+        {/* Smooth Animated Mobile Drawer Menu */}
+        <div
+          className={`md:hidden absolute top-[60px] left-0 right-0 bg-white/95 backdrop-blur-xl rounded-[20px] shadow-[0_18px_40px_rgba(0,0,0,0.16)] border border-black/[0.08] p-2.5 flex flex-col gap-0.5 z-[60] origin-top transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobileMenuOpen
+              ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+              : "opacity-0 -translate-y-2 scale-[0.97] pointer-events-none"
+          }`}
+          aria-hidden={!mobileMenuOpen}
+        >
+          <Link
+            href="/#work"
+            onClick={() => setMobileMenuOpen(false)}
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            className="min-h-[46px] flex items-center justify-between px-4 rounded-[12px] hover:bg-[#8364fc]/[0.06] active:bg-[#8364fc]/10 font-['Almarena_Neue',sans-serif] text-[16px] text-black transition-colors no-squiggle"
+          >
+            <span className="flex items-center gap-2.5">
+              <span
+                className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                  isWorkActive ? "bg-[#8364fc]" : "bg-black/20"
+                }`}
+              />
+              Work
+            </span>
+            <span className="text-xs text-black/35">↗</span>
+          </Link>
+
+          <a
+            href="/Kanak-Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileMenuOpen(false)}
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            className="min-h-[46px] flex items-center justify-between px-4 rounded-[12px] hover:bg-[#8364fc]/[0.06] active:bg-[#8364fc]/10 font-['Almarena_Neue',sans-serif] text-[16px] text-black transition-colors no-squiggle"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-black/20" />
+              Resume
+            </span>
+            <span className="text-xs text-black/35">PDF ↗</span>
+          </a>
+
+          <Link
+            href="/about"
+            onClick={() => setMobileMenuOpen(false)}
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            className="min-h-[46px] flex items-center justify-between px-4 rounded-[12px] hover:bg-[#8364fc]/[0.06] active:bg-[#8364fc]/10 font-['Almarena_Neue',sans-serif] text-[16px] text-black transition-colors no-squiggle"
+          >
+            <span className="flex items-center gap-2.5">
+              <span
+                className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                  isAboutActive ? "bg-[#8364fc]" : "bg-black/20"
+                }`}
+              />
+              About
+            </span>
+            <span className="text-xs text-black/35">→</span>
+          </Link>
+
+          <Link
+            href="/#contact"
+            onClick={() => setMobileMenuOpen(false)}
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            className="min-h-[46px] flex items-center justify-between px-4 rounded-[12px] hover:bg-[#8364fc]/[0.06] active:bg-[#8364fc]/10 font-['Almarena_Neue',sans-serif] text-[16px] text-black transition-colors no-squiggle"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-black/20" />
+              Contact
+            </span>
+            <span className="text-xs text-black/35">↓</span>
+          </Link>
+
+          <div className="mt-1.5 pt-2.5 pb-1 px-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
+            <a
+              href="https://www.linkedin.com/in/kanakprajapati/"
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              className="flex-1 min-h-[40px] px-3 rounded-[10px] bg-black/[0.03] hover:bg-black/[0.06] flex items-center justify-center gap-2 text-[13px] font-medium text-gray-800 font-['Almarena_Neue',sans-serif] transition-colors no-squiggle"
+            >
+              <img src="/assets/nav-linkedin.png" alt="LinkedIn" className="w-4 h-4 rounded-[4px]" />
+              LinkedIn
+            </a>
+            <a
+              href="https://www.behance.net/swarnsoul"
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              className="flex-1 min-h-[40px] px-3 rounded-[10px] bg-black/[0.03] hover:bg-black/[0.06] flex items-center justify-center gap-2 text-[13px] font-medium text-gray-800 font-['Almarena_Neue',sans-serif] transition-colors no-squiggle"
+            >
+              <img src="/assets/nav-behance.png" alt="Behance" className="w-4 h-4 rounded-[4px]" />
+              Behance
+            </a>
+          </div>
+        </div>
       </div>
     </header>
   );

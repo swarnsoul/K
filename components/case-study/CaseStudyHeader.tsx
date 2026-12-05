@@ -40,19 +40,19 @@ export function CaseStudyHeader({
       {/* Mobile & Tablet Header (< 1280px) */}
       <div className="xl:hidden w-full relative z-50">
         <MobileHeader />
-        <div className="px-4 py-2 mt-14 flex items-center justify-between border-y border-black/5 bg-white/70 backdrop-blur-md">
+        <div className="px-4 sm:px-8 py-2.5 mt-2 flex items-center justify-start gap-2.5 border-y border-black/[0.06] bg-white/60 backdrop-blur-sm">
           <Link
             href="/#work"
-            className="flex items-center gap-1.5 text-xs font-semibold text-black/70 hover:text-black transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-black/75 hover:text-black transition-colors py-1 px-2.5 rounded-full bg-white/80 border border-black/10 no-squiggle"
           >
             <span>←</span>
             <span>All Projects</span>
           </Link>
           <span
-            className="text-xs font-bold uppercase tracking-wider"
+            className="text-xs sm:text-[13px] font-bold uppercase tracking-wider"
             style={{ color: accentColor }}
           >
-            {projectTitle}
+            · {projectTitle}
           </span>
         </div>
       </div>

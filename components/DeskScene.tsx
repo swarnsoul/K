@@ -123,28 +123,48 @@ export default function DeskScene({
   };
 
   return (
-    <footer
-      className={`relative w-full overflow-hidden select-none bg-transparent ${className}`}
-      style={{
-        aspectRatio: "1440 / 990",
-        containerType: "inline-size",
-      }}
-      aria-label="Footer Desk Scene"
-      data-figma-id="563:899"
-      data-name="Footer Scene"
-    >
-      {/* =====================================================================
-          FRAME 85: CLOSING QUOTE & HAND-DRAWN HEARTS (node 563:899)
-          Design: 1440 x 260 at y=3980 (rel y=0, h=260 / 990 = 26.26%)
-          Striped band removed per user instructions; sits on global dotted canvas.
-          ===================================================================== */}
+    <div className={`w-full flex flex-col bg-transparent ${className}`}>
+      {/* Mobile-readable Closing Quote + Hearts (< 640px so text isn't scaled down to 10px!) */}
       {showClosingQuote && (
         <div
-          className="absolute left-0 top-0 w-full pointer-events-none z-[1]"
-          style={{ height: "26.2626%" }}
-          data-figma-id="563:899"
-          data-name="Frame 85"
+          data-reveal
+          className="sm:hidden w-full px-5 pt-6 pb-3 flex flex-col items-center text-center gap-3"
         >
+          <div className="flex items-center justify-center gap-2">
+            <img src="/assets/about/heart-large.svg" alt="" className="w-7 h-7 rotate-[-12deg]" />
+            <img src="/assets/about/heart-small.svg" alt="" className="w-5 h-5 rotate-[14deg]" />
+            <img src="/assets/about/heart-large.svg" alt="" className="w-6 h-6 rotate-[18deg]" />
+          </div>
+          <p className="font-['Architects_Daughter'] text-[20px] leading-[1.45] text-[#ee3f64] max-w-[340px]">
+            A little bit of code, a lot of creativity, and countless dreams. Thanks for reading my story.
+          </p>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-black/[0.08] shadow-2xs text-[11.5px] font-['Almarena_Neue',sans-serif] text-[#4a3f7a]">
+            💡 Tap the diary or lamp on the desk
+          </span>
+        </div>
+      )}
+
+      <footer
+        className="relative w-full overflow-hidden select-none bg-transparent"
+        style={{
+          aspectRatio: "1440 / 990",
+          containerType: "inline-size",
+        }}
+        aria-label="Footer Desk Scene"
+        data-figma-id="563:899"
+        data-name="Footer Scene"
+      >
+        {/* =====================================================================
+            FRAME 85: CLOSING QUOTE & HAND-DRAWN HEARTS (node 563:899)
+            Hidden on < 640px since readable mobile version sits cleanly above desk.
+            ===================================================================== */}
+        {showClosingQuote && (
+          <div
+            className="hidden sm:block absolute left-0 top-0 w-full pointer-events-none z-[1]"
+            style={{ height: "26.2626%" }}
+            data-figma-id="563:899"
+            data-name="Frame 85"
+          >
           {/* Closing Quote (node 563:900): x=53, y=53.73, w=1000.53, h=67.93 */}
           <div
             className="absolute pointer-events-auto"
@@ -664,6 +684,7 @@ export default function DeskScene({
         </div>,
         document.body
       )}
-    </footer>
+      </footer>
+    </div>
   );
 }

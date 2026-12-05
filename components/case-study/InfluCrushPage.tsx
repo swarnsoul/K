@@ -52,21 +52,35 @@ export function InfluCrushPage() {
       {/* ─── Reading Progress Bar ─── */}
       <ScrollProgressBar />
 
-      {/* ─── Persistent Navigation Header (Visible all over the page) ─── */}
+      {/* ─── Persistent Desktop Navigation Header (>= 1280px) ─── */}
       <header
         data-section="01_navbar"
-        className="fixed top-3 sm:top-4 xl:top-5 left-0 w-full z-50 flex items-center justify-center pointer-events-none transition-all duration-300"
+        className="hidden xl:flex fixed top-5 left-0 w-full z-50 items-center justify-center pointer-events-none transition-all duration-300"
       >
-        <div className="hidden xl:flex items-center justify-center w-full pointer-events-auto">
+        <div className="flex items-center justify-center w-full pointer-events-auto">
           <DesktopNavbarContent />
-        </div>
-        <div className="xl:hidden w-full px-4 pointer-events-auto">
-          <MobileHeader />
         </div>
       </header>
 
-      {/* Header Spacer: preserves exact initial canvas flow */}
-      <div className="w-full h-[90px] xl:h-[120px]" aria-hidden="true" />
+      {/* ─── Mobile & Tablet Navigation Header (< 1280px) ─── */}
+      <div className="xl:hidden w-full relative z-50">
+        <MobileHeader />
+        <div className="px-4 sm:px-8 py-2.5 flex items-center justify-start gap-2.5 border-b border-black/[0.06] bg-white/55 backdrop-blur-xs">
+          <Link
+            href="/#work"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-black/75 hover:text-black transition-colors py-1 px-2.5 rounded-full bg-white/85 border border-black/10 no-squiggle"
+          >
+            <span>←</span>
+            <span>All Projects</span>
+          </Link>
+          <span className="text-[11.5px] font-bold uppercase tracking-wider text-[#720287]">
+            · InfluCrush
+          </span>
+        </div>
+      </div>
+
+      {/* Desktop Header Spacer: preserves exact initial canvas flow */}
+      <div className="hidden xl:block w-full h-[120px]" aria-hidden="true" />
 
       {/* ─── Main 1440px Canvas Container (sections stacked directly without arbitrary vertical gaps) ─── */}
       <main className="w-full flex flex-col items-center">
@@ -75,39 +89,39 @@ export function InfluCrushPage() {
           {/* ───────────────── 1. HERO INTRO (Frame 87, 315:168) ───────────────── */}
           <section
             data-section="02_hero_intro"
-            className="w-full max-w-[1440px] min-h-[560px] xl:min-h-[636px] flex flex-col items-end pr-5 sm:pr-10 xl:pr-[81px] pt-8 sm:pt-14 xl:pt-[104px] pb-10 xl:pb-[104px]"
+            className="w-full max-w-[1440px] min-h-0 xl:min-h-[636px] flex flex-col items-start xl:items-end px-5 sm:px-10 xl:pl-[81px] xl:pr-[81px] pt-6 sm:pt-12 xl:pt-[104px] pb-6 sm:pb-10 xl:pb-[104px]"
             aria-label="Hero Overview"
           >
-            <div data-reveal className="w-full max-w-[953px] flex flex-col gap-[24px] xl:gap-[36px]">
-              <span className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black uppercase tracking-normal">
+            <div data-reveal className="w-full max-w-[953px] flex flex-col gap-[18px] sm:gap-[24px] xl:gap-[36px]">
+              <span className="inline-flex self-start items-center px-3 py-1 rounded-full bg-[#f1e5f3] xl:bg-transparent xl:p-0 font-['Almarena_Neue',sans-serif] font-medium xl:font-normal text-[12.5px] sm:text-[14px] xl:text-[16px] leading-[20px] xl:leading-[25px] text-[#720287] xl:text-black uppercase tracking-wider xl:tracking-normal">
                 InfluCrush Mobile Application
               </span>
 
-              <h1 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[36px] sm:leading-[40px] text-black">
+              <h1 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.25] sm:leading-[40px] text-black">
                 A creator-first relationship platform designed for intentional, trusted connections.
               </h1>
 
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black">
                 InfluCrush explores a new category at the intersection of the creator economy and online dating. Designed from scratch, it gives creators full control over who they connect with while helping users build meaningful relationships through a trust-first, subscription-based experience.
               </p>
 
               {/* Discipline Tags — 2 distinct rows as in Figma Frame 97 */}
-              <div className="flex flex-col gap-[9px] w-full max-w-[693px]">
-                <div className="flex flex-wrap gap-[8px] items-center">
+              <div className="flex flex-col gap-[8px] sm:gap-[9px] w-full max-w-[693px]">
+                <div className="flex flex-wrap gap-[7px] sm:gap-[8px] items-center">
                   {["Product Strategy", "UX Research", "Information Architecture", "Interaction Design"].map((tag) => (
                     <span
                       key={tag}
-                      className="border border-black border-solid rounded-[200px] px-[14px] py-[3px] sm:py-[4px] font-['Almarena_Neue',sans-serif] font-normal text-[14px] sm:text-[16px] leading-[27px] sm:leading-[35px] text-black whitespace-nowrap bg-transparent transition-all duration-200 hover:scale-105 hover:bg-[#8364fc]/5 hover:border-[#8364fc] cursor-default"
+                      className="border border-black/80 xl:border-black border-solid rounded-[200px] px-[12px] sm:px-[14px] py-[4px] font-['Almarena_Neue',sans-serif] font-normal text-[13px] sm:text-[15px] xl:text-[16px] leading-[22px] sm:leading-[27px] xl:leading-[35px] text-black whitespace-nowrap bg-white/60 xl:bg-transparent transition-all duration-200 hover:scale-105 hover:bg-[#8364fc]/5 hover:border-[#8364fc] cursor-default"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-[8px] items-center">
+                <div className="flex flex-wrap gap-[7px] sm:gap-[8px] items-center">
                   {["UI Design", "Prototyping", "Design System"].map((tag) => (
                     <span
                       key={tag}
-                      className="border border-black border-solid rounded-[200px] px-[14px] py-[3px] sm:py-[4px] font-['Almarena_Neue',sans-serif] font-normal text-[14px] sm:text-[16px] leading-[27px] sm:leading-[35px] text-black whitespace-nowrap bg-transparent transition-all duration-200 hover:scale-105 hover:bg-[#8364fc]/5 hover:border-[#8364fc] cursor-default"
+                      className="border border-black/80 xl:border-black border-solid rounded-[200px] px-[12px] sm:px-[14px] py-[4px] font-['Almarena_Neue',sans-serif] font-normal text-[13px] sm:text-[15px] xl:text-[16px] leading-[22px] sm:leading-[27px] xl:leading-[35px] text-black whitespace-nowrap bg-white/60 xl:bg-transparent transition-all duration-200 hover:scale-105 hover:bg-[#8364fc]/5 hover:border-[#8364fc] cursor-default"
                     >
                       {tag}
                     </span>
@@ -116,7 +130,7 @@ export function InfluCrushPage() {
               </div>
 
               {/* Meta details */}
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[14px] sm:text-[16px] leading-[25px] text-black">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[13.5px] sm:text-[15px] xl:text-[16px] leading-[22px] sm:leading-[25px] text-black/75 xl:text-black pt-1">
                 Product Designer | 5 Months | Mobile App (iOS &amp; Android) | Solo Project
               </p>
             </div>
@@ -125,19 +139,19 @@ export function InfluCrushPage() {
           {/* ───────────────── 2. HERO BANNER MOCKUP (Frame 88, 320:181) ───────────────── */}
           <section
             data-section="03_hero_banner"
-            className="w-full max-w-[1440px] min-h-[460px] xl:h-[566px] flex items-center justify-center px-4 sm:px-8 xl:px-[61px] py-[20px] xl:py-[24px]"
+            className="w-full max-w-[1440px] min-h-[340px] xl:h-[566px] flex items-center justify-center px-4 sm:px-8 xl:px-[61px] py-[12px] sm:py-[20px] xl:py-[24px]"
             aria-label="InfluCrush Hero Preview"
           >
-            <div className="group relative w-full max-w-[1318px] h-[380px] sm:h-[480px] xl:h-[542px] rounded-[24px] sm:rounded-[30px] bg-[#f1e5f3] overflow-hidden flex items-center justify-center transition-shadow duration-500 hover:shadow-xl">
+            <div className="group relative w-full max-w-[1318px] h-[340px] sm:h-[460px] xl:h-[542px] rounded-[24px] sm:rounded-[30px] bg-[#f1e5f3] overflow-hidden flex items-center justify-center transition-shadow duration-500 hover:shadow-xl">
               {/* Giant Ghost Brand Title - Exactly Centered and Fully Contained Within Box */}
-              <div className="absolute left-1/2 -translate-x-1/2 top-[120px] sm:top-[140px] xl:top-[140.5px] -translate-y-1/2 pointer-events-none select-none z-0 flex items-center justify-center w-full">
-                <span className="font-['Almarena_Neue',sans-serif] font-extrabold text-[clamp(44px,13.2vw,192.8px)] leading-none tracking-[-0.01em] text-[#720287] opacity-20 uppercase whitespace-nowrap text-center">
+              <div className="absolute left-1/2 -translate-x-1/2 top-[110px] sm:top-[140px] xl:top-[140.5px] -translate-y-1/2 pointer-events-none select-none z-0 flex items-center justify-center w-full">
+                <span className="font-['Almarena_Neue',sans-serif] font-extrabold text-[clamp(36px,12.5vw,192.8px)] leading-none tracking-[-0.01em] text-[#720287] opacity-20 uppercase whitespace-nowrap text-center">
                   INFLUCRUSH
                 </span>
               </div>
 
               {/* 3D Phone Mockup - Rigidly Centered in the Middle with Isolated Float Animation */}
-              <div className="z-10 w-[220px] sm:w-[280px] xl:w-[301px] h-[90%] sm:h-[95%] xl:h-[568px] relative xl:absolute xl:top-[107px] xl:left-1/2 xl:-translate-x-1/2 flex items-end justify-center pointer-events-none">
+              <div className="z-10 w-[220px] sm:w-[280px] xl:w-[301px] h-[92%] sm:h-[95%] xl:h-[568px] relative xl:absolute xl:top-[107px] xl:left-1/2 xl:-translate-x-1/2 flex items-end justify-center pointer-events-none">
                 <div className="w-full h-full flex items-end justify-center animate-float-slow transition-transform duration-500 ease-out group-hover:scale-[1.03] pointer-events-auto">
                   <img
                     src="/assets/case-studies/influcrush/fc432d4b02ed226592080afb117f55eb4f04f720.png"
@@ -156,16 +170,48 @@ export function InfluCrushPage() {
             className="w-full max-w-[1440px] px-4 sm:px-8 xl:px-[60px] py-[20px] xl:py-[39px]"
             aria-label="Design Process"
           >
-            <div data-reveal className="w-full max-w-[1320px] mx-auto min-h-[720px] xl:min-h-[759px] h-auto rounded-[24px] bg-[#f7f1de] p-6 sm:p-10 xl:p-[56px] flex flex-col gap-[15px] shadow-sm overflow-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div data-reveal className="w-full max-w-[1320px] mx-auto xl:min-h-[759px] h-auto rounded-[24px] bg-[#f7f1de] p-5 sm:p-10 xl:p-[56px] flex flex-col gap-[14px] sm:gap-[15px] shadow-sm overflow-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Design Process
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[851px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[14.5px] sm:text-[16px] leading-[23px] sm:leading-[25px] text-black/85 xl:text-black max-w-[851px]">
                 From discovery to validation, every phase informed the next ensuring design decisions were driven by user needs, product strategy, and long-term scalability rather than visual execution alone.
               </p>
 
-              {/* Timeline Container without any scrollbar */}
-              <div className="w-full pt-[20px] xl:pt-[40px] pb-6 flex justify-center overflow-x-auto xl:overflow-x-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              {/* Mobile & Tablet Clean Vertical Stepped Timeline (< 1280px) */}
+              <div className="xl:hidden w-full pt-3 pb-1 flex flex-col gap-3 relative">
+                <div className="absolute left-[19px] top-6 bottom-6 w-[2px] bg-[#720287]/20 pointer-events-none" />
+                {[
+                  { month: "May", title: "Research", step: "01" },
+                  { month: "June", title: "Problem Framing", step: "02" },
+                  { month: "July", title: "Information Architecture", step: "03" },
+                  { month: "July–Aug", title: "Wireframing", step: "04" },
+                  { month: "Aug", title: "High-Fidelity Design", step: "05" },
+                  { month: "Sept", title: "Prototype & Evaluation", step: "06" },
+                ].map((phase, idx) => (
+                  <div
+                    key={phase.title}
+                    data-reveal
+                    data-reveal-delay={((idx % 6) + 1).toString()}
+                    className="relative flex items-center gap-3.5 pl-1"
+                  >
+                    <div className="w-[34px] h-[34px] rounded-full bg-white border-2 border-[#720287] text-[#720287] font-mono text-[11px] font-bold flex items-center justify-center shrink-0 shadow-xs z-10">
+                      {phase.step}
+                    </div>
+                    <div className="flex-1 bg-white/95 rounded-[14px] px-4 py-3 shadow-xs border border-black/[0.05] flex items-center justify-between gap-2">
+                      <span className="font-['Almarena_Neue',sans-serif] font-medium text-[14.5px] sm:text-[15.5px] text-[#111]">
+                        {phase.title}
+                      </span>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#720287]/80 bg-[#720287]/[0.08] px-2 py-0.5 rounded-full shrink-0">
+                        {phase.month}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Timeline Container (>= 1280px, Exact Figma) */}
+              <div className="hidden xl:flex w-full pt-[40px] pb-6 justify-center overflow-x-visible">
                 <div className="min-w-[929px] w-[929px] h-[480px] relative shrink-0">
                   {/* Month Headers */}
                   <div className="h-[28px] relative w-full font-['Almarena_Neue',sans-serif] font-medium text-[12px] leading-[16px] tracking-[1.2px] text-[#9e9b94]">
@@ -235,13 +281,21 @@ export function InfluCrushPage() {
           {/* ───────────────── 4. KEY APP SCREENS (Frame 90, 334:387) ───────────────── */}
           <section
             data-section="05_key_screens"
-            className="w-full max-w-[1440px] px-4 sm:px-8 xl:px-[81px] py-[30px] xl:py-[47px] flex items-center justify-center overflow-visible"
+            className="w-full max-w-[1440px] px-4 sm:px-8 xl:px-[81px] py-[24px] xl:py-[47px] flex flex-col items-center justify-center overflow-visible"
             aria-label="Key App Screens"
           >
-            <div className="flex flex-col xl:flex-row items-center justify-center gap-[40px] xl:gap-[60px] shrink-0 pt-4 pb-8">
+            {/* Mobile Swipe Cue */}
+            <div className="xl:hidden w-full flex justify-start mb-3 px-1">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f1e5f3] text-[#720287] font-['Almarena_Neue',sans-serif] text-[12px] font-medium">
+                <span>Swipe key screens</span>
+                <span className="animate-swipe-cue inline-block">→</span>
+              </span>
+            </div>
+
+            <div className="w-full xl:w-auto flex flex-row items-center justify-start xl:justify-center gap-[20px] xl:gap-[60px] overflow-x-auto xl:overflow-visible snap-x snap-mandatory xl:snap-none pt-2 pb-6 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {/* Phone 1 */}
-              <div data-reveal data-reveal-delay="1" className="relative shrink-0 flex flex-col items-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl rounded-[30px]">
-                <div className="w-[280px] sm:w-[303.5px] h-[480px] sm:h-[525.2px] relative overflow-hidden rounded-[28px] shadow-md">
+              <div data-reveal data-reveal-delay="1" className="relative shrink-0 snap-center flex flex-col items-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl rounded-[28px]">
+                <div className="w-[240px] sm:w-[290px] xl:w-[303.5px] h-[415px] sm:h-[500px] xl:h-[525.2px] relative overflow-hidden rounded-[24px] xl:rounded-[28px] shadow-md">
                   <img
                     src="/assets/case-studies/influcrush/6bb8ef7a79c33a8443705f0233affa402950130b.png"
                     alt="InfluCrush Screen 1"
@@ -252,8 +306,8 @@ export function InfluCrushPage() {
               </div>
 
               {/* Phone 2 */}
-              <div data-reveal data-reveal-delay="2" className="relative shrink-0 flex flex-col items-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl rounded-[30px]">
-                <div className="w-[280px] sm:w-[292.2px] h-[480px] sm:h-[525.2px] relative overflow-hidden rounded-[28px] shadow-md">
+              <div data-reveal data-reveal-delay="2" className="relative shrink-0 snap-center flex flex-col items-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl rounded-[28px]">
+                <div className="w-[232px] sm:w-[280px] xl:w-[292.2px] h-[415px] sm:h-[500px] xl:h-[525.2px] relative overflow-hidden rounded-[24px] xl:rounded-[28px] shadow-md">
                   <img
                     src="/assets/case-studies/influcrush/301e5e00043a30bcb94f318fd30f02d9c6431589.png"
                     alt="InfluCrush Screen 2"
@@ -264,8 +318,8 @@ export function InfluCrushPage() {
               </div>
 
               {/* Phone 3 */}
-              <div data-reveal data-reveal-delay="3" className="relative shrink-0 flex flex-col items-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl rounded-[30px]">
-                <div className="w-[280px] sm:w-[303.8px] h-[480px] sm:h-[525.2px] relative overflow-hidden rounded-[28px] shadow-md">
+              <div data-reveal data-reveal-delay="3" className="relative shrink-0 snap-center flex flex-col items-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl rounded-[28px]">
+                <div className="w-[240px] sm:w-[290px] xl:w-[303.8px] h-[415px] sm:h-[500px] xl:h-[525.2px] relative overflow-hidden rounded-[24px] xl:rounded-[28px] shadow-md">
                   <img
                     src="/assets/case-studies/influcrush/6bb8ef7a79c33a8443705f0233affa402950130b.png"
                     alt="InfluCrush Screen 3"
@@ -280,14 +334,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 5. PROBLEM SPACE (Frame 91, 342:422) ───────────────── */}
           <section
             data-section="06_problem_space" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-start"
             aria-label="Problem Space"
           >
-            <div className="w-full max-w-[588px] flex flex-col gap-[15px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[588px] flex flex-col gap-[14px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Problem Space
               </h2>
-              <div className="flex flex-col gap-4 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
+              <div className="flex flex-col gap-3.5 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black">
                 <p>
                   Today&apos;s platforms are built for engagement, not meaningful relationships. Social media allows creators to build large communities but offers little control over personal interactions, while traditional dating apps prioritize discovery at scale over trust and compatibility.
                 </p>
@@ -301,29 +355,29 @@ export function InfluCrushPage() {
           {/* ───────────────── 6. KEY CHALLENGES (Frame 92, 342:430) ───────────────── */}
           <section
             data-section="07_key_challenges" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-end"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-end"
             aria-label="Key Challenges"
           >
-            <div className="w-full max-w-[653px] flex flex-col gap-[24px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[653px] flex flex-col gap-[18px] xl:gap-[24px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Key Challenges
               </h2>
-              <div className="flex flex-col gap-5 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
-                <div className="flex flex-col">
-                  <h3 className="font-semibold text-black">For Users</h3>
-                  <p>
+              <div className="flex flex-col gap-3.5 xl:gap-5 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black">
+                <div className="flex flex-col gap-1 p-4 rounded-[16px] bg-white/75 border border-black/[0.06] shadow-2xs xl:p-0 xl:rounded-none xl:bg-transparent xl:border-0 xl:shadow-none">
+                  <h3 className="font-semibold text-[#720287] xl:text-black">For Users</h3>
+                  <p className="text-black/85 xl:text-black">
                     Meaningful conversations are difficult to initiate in crowded social platforms, while traditional dating apps often encourage superficial interactions.
                   </p>
                 </div>
-                <div className="flex flex-col">
-                  <h3 className="font-semibold text-black">For Creators</h3>
-                  <p>
+                <div className="flex flex-col gap-1 p-4 rounded-[16px] bg-white/75 border border-black/[0.06] shadow-2xs xl:p-0 xl:rounded-none xl:bg-transparent xl:border-0 xl:shadow-none">
+                  <h3 className="font-semibold text-[#720287] xl:text-black">For Creators</h3>
+                  <p className="text-black/85 xl:text-black">
                     Managing thousands of unsolicited messages makes it challenging to identify genuine connection requests while maintaining personal boundaries.
                   </p>
                 </div>
-                <div className="flex flex-col">
-                  <h3 className="font-semibold text-black">For Existing Platforms</h3>
-                  <p>
+                <div className="flex flex-col gap-1 p-4 rounded-[16px] bg-white/75 border border-black/[0.06] shadow-2xs xl:p-0 xl:rounded-none xl:bg-transparent xl:border-0 xl:shadow-none">
+                  <h3 className="font-semibold text-[#720287] xl:text-black">For Existing Platforms</h3>
+                  <p className="text-black/85 xl:text-black">
                     Current products solve either audience engagement or matchmaking, but neither supports structured, trust-first relationships between creators and their communities.
                   </p>
                 </div>
@@ -350,14 +404,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 8. OPPORTUNITY (Frame 95, 352:60) ───────────────── */}
           <section
             data-section="09_opportunity" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-start"
             aria-label="Opportunity"
           >
-            <div className="w-full max-w-[629px] flex flex-col gap-[15px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[629px] flex flex-col gap-[14px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Opportunity
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black">
                 The rise of the creator economy has changed how people build trust online, but meaningful interactions still happen through public comments or overcrowded inboxes. Existing dating platforms solve discovery, while social platforms solve reach. Neither is designed for intentional relationships between creators and their communities. InfluCrush explores the opportunity to bridge that gap by combining creator control, trust-first interactions, and a premium relationship experience.
               </p>
             </div>
@@ -366,10 +420,10 @@ export function InfluCrushPage() {
           {/* ───────────────── 9. THE 4 PILLARS (Frame 96, 354:66) ───────────────── */}
           <section
             data-section="10_pillars"
-            className="w-full max-w-[1440px] px-4 sm:px-8 xl:px-[81px] py-[30px] xl:py-[47px]"
+            className="w-full max-w-[1440px] px-4 sm:px-8 xl:px-[81px] py-[24px] xl:py-[47px]"
             aria-label="Four Strategic Pillars"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[20px] justify-items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[14px] sm:gap-[20px] justify-items-center">
               {[
                 {
                   title: "Creator Economy",
@@ -392,12 +446,12 @@ export function InfluCrushPage() {
                   key={pillar.title}
                   data-reveal
                   data-reveal-delay={(idx % 4 + 1).toString()}
-                  className="w-full max-w-[311px] h-[220px] rounded-[20px] bg-[#f1e5f3] p-[10px] flex flex-col justify-center items-center text-center gap-[10px] transition-all duration-300 hover:-translate-y-2 hover:shadow-lg hover:bg-[#ebd9ee] cursor-pointer"
+                  className="w-full max-w-[360px] xl:max-w-[311px] min-h-[150px] sm:h-[220px] rounded-[20px] bg-[#f1e5f3] px-5 py-6 xl:p-[10px] flex flex-col justify-center items-center text-center gap-[8px] xl:gap-[10px] transition-all duration-300 hover:-translate-y-2 hover:shadow-lg hover:bg-[#ebd9ee] cursor-pointer"
                 >
-                  <h3 className="font-['Almarena_Neue',sans-serif] font-semibold text-[20px] leading-[48px] tracking-[-0.96px] text-[#111] whitespace-nowrap">
+                  <h3 className="font-['Almarena_Neue',sans-serif] font-semibold text-[19px] sm:text-[20px] leading-[1.3] xl:leading-[48px] tracking-[-0.5px] xl:tracking-[-0.96px] text-[#111] xl:whitespace-nowrap">
                     {pillar.title}
                   </h3>
-                  <p className="font-['Almarena_Neue',sans-serif] font-normal text-[16px] leading-[25px] text-black w-[241px]">
+                  <p className="font-['Almarena_Neue',sans-serif] font-normal text-[14.5px] sm:text-[16px] leading-[22px] sm:leading-[25px] text-black/85 xl:text-black w-full max-w-[260px] xl:w-[241px]">
                     {pillar.desc}
                   </p>
                 </div>
@@ -408,14 +462,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 10. VALIDATION (Frame 97, 358:92) ───────────────── */}
           <section
             data-section="11_validation" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-start"
             aria-label="Opportunity Validation"
           >
-            <div className="w-full max-w-[588px] flex flex-col gap-[15px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[588px] flex flex-col gap-[14px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 How I validated the opportunity
               </h2>
-              <ul className="list-disc list-outside pl-6 flex flex-col gap-1 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
+              <ul className="list-disc list-outside pl-5 sm:pl-6 flex flex-col gap-2 xl:gap-1 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black">
                 <li>Competitive analysis of Tinder, Bumble, Instagram, and Hinge.</li>
                 <li>Product teardown of onboarding, discovery, and messaging flows.</li>
                 <li>Creator economy and subscription model research.</li>
@@ -427,14 +481,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 11. KEY INSIGHTS (Frame 98, 358:99) ───────────────── */}
           <section
             data-section="12_insights" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-end"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-end"
             aria-label="Key Insights"
           >
-            <div className="w-full max-w-[602px] flex flex-col gap-[15px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[602px] flex flex-col gap-[14px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Key Insights
               </h2>
-              <ul className="list-disc list-outside pl-6 flex flex-col gap-1 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
+              <ul className="list-disc list-outside pl-5 sm:pl-6 flex flex-col gap-2 xl:gap-1 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black">
                 <li>Users value meaningful conversations over endless swiping.</li>
                 <li>Creators need control over who can contact them.</li>
                 <li>Trust should be established before conversations begin.</li>
@@ -446,19 +500,39 @@ export function InfluCrushPage() {
           {/* ───────────────── 12. INFORMATION ARCHITECTURE (Frame 99, 358:103) ───────────────── */}
           <section
             data-section="13_info_architecture" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex flex-col gap-[30px] items-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex flex-col gap-[22px] xl:gap-[30px] items-start"
             aria-label="Information Architecture"
           >
-            <div className="w-full flex flex-col gap-[15px] items-start">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full flex flex-col gap-[12px] xl:gap-[15px] items-start">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Information Architecture
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[588px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[588px]">
                 The product is organized around four core experiences:
               </p>
             </div>
 
-            <div className="w-full flex flex-wrap items-center justify-center gap-[20px] py-4">
+            {/* Mobile/Tablet Clean 2x2 Connected Nodes (< md) */}
+            <div className="md:hidden w-full grid grid-cols-2 gap-3 py-2">
+              {["Discover", "Connect", "Converse", "Manage"].map((node, idx) => (
+                <div
+                  key={node}
+                  data-reveal
+                  data-reveal-delay={(idx + 1).toString()}
+                  className="rounded-[20px] bg-[#f1e5f3] px-4 py-5 flex flex-col items-center justify-center gap-1.5 text-center shadow-xs"
+                >
+                  <span className="font-mono text-[11px] font-semibold text-[#720287]/75">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-['Almarena_Neue',sans-serif] font-semibold text-[16px] text-[#111]">
+                    {node}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Horizontal IA Circles (>= md) */}
+            <div className="hidden md:flex w-full flex-wrap items-center justify-center gap-[20px] py-4">
               {["Discover", "Connect", "Converse", "Manage"].map((node, idx) => (
                 <React.Fragment key={node}>
                   <div
@@ -481,7 +555,7 @@ export function InfluCrushPage() {
               ))}
             </div>
 
-            <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[953px]">
+            <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[953px]">
               This structure keeps navigation focused while supporting both user goals and creator workflows.
             </p>
           </section>
@@ -489,19 +563,39 @@ export function InfluCrushPage() {
           {/* ───────────────── 13. USER FLOW (Frame 100, 358:131) ───────────────── */}
           <section
             data-section="14_user_flow" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex flex-col gap-[30px] items-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex flex-col gap-[22px] xl:gap-[30px] items-start"
             aria-label="User Flow"
           >
-            <div className="w-full flex flex-col gap-[15px] items-start">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full flex flex-col gap-[12px] xl:gap-[15px] items-start">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 User Flow
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[710px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[710px]">
                 A streamlined journey designed to minimize friction while building trust at every step.
               </p>
             </div>
 
-            <div className="w-full flex items-center justify-center py-4 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            {/* Mobile & Tablet Clean Flow Card (< 1280px, zero cutoff!) */}
+            <div className="xl:hidden w-full rounded-[18px] bg-[#faf6ea] border border-black/[0.06] p-4 flex flex-col gap-3">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#720287]">
+                End-to-End Trust-First Journey
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {["Onboarding", "Profile Setup", "Discover", "Request Access", "Subscription", "Conversation"].map((step, sIdx) => (
+                  <React.Fragment key={step}>
+                    <span className="px-3 py-1.5 rounded-full bg-white text-[#111] font-['Almarena_Neue',sans-serif] font-medium text-[13px] shadow-2xs border border-black/[0.06]">
+                      {step}
+                    </span>
+                    {sIdx < 5 && (
+                      <span className="text-[#720287]/55 text-xs font-bold">→</span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+
+            {/* Desktop Horizontal User Flow (>= 1280px) */}
+            <div className="hidden xl:flex w-full items-center justify-center py-4">
               <div className="min-w-[920px] flex items-center justify-center gap-[20px]">
                 {["Onboarding", "Profile Setup", "Discover", "Request Access", "Subscription", "Conversation"].map((step, sIdx) => (
                   <React.Fragment key={step}>
@@ -530,14 +624,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 14. IDEATION (Frame 101, 358:161) ───────────────── */}
           <section
             data-section="15_ideation" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex flex-col gap-[15px] items-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex flex-col gap-[15px] items-start"
             aria-label="Ideation"
           >
-            <div className="w-full flex flex-col gap-[15px] items-start">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full flex flex-col gap-[12px] xl:gap-[15px] items-start">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Ideation
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[1116px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[1116px]">
                 I started with quick hand sketches to rapidly explore navigation patterns, screen hierarchy, and interaction flows before committing to digital wireframes. This helped evaluate multiple concepts early while keeping the focus on solving the problem rather than refining visuals.
               </p>
             </div>
@@ -557,14 +651,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 15. LOW-FIDELITY WIREFRAMES (Frame 102, 379:55) ───────────────── */}
           <section
             data-section="16_wireframes" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex flex-col gap-[20px] items-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex flex-col gap-[18px] xl:gap-[20px] items-start"
             aria-label="Low-Fidelity Wireframes"
           >
-            <div className="w-full flex flex-col gap-[15px] items-start">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full flex flex-col gap-[12px] xl:gap-[15px] items-start">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Low-Fidelity Wireframes
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[1116px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[1116px]">
                 The sketches were translated into low-fidelity wireframes to validate navigation, information hierarchy, and core user flows. Working in low fidelity made it easier to iterate quickly before moving into high-fidelity designs.
               </p>
             </div>
@@ -584,23 +678,23 @@ export function InfluCrushPage() {
           {/* ───────────────── 16. SOLUTION & CORE EXPERIENCE (Frame 108, 408:80) ───────────────── */}
           <section
             data-section="17_solution" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[40px] flex flex-col gap-[24px] items-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[40px] flex flex-col gap-[22px] xl:gap-[24px] items-start"
             aria-label="Solution &amp; Core Experience"
           >
             <div className="flex flex-col gap-[12px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Solution
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[791px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[791px]">
                 InfluCrush reimagines creator–community relationships through a trust-first experience. Instead of open messaging, the platform enables creators to control access while allowing users to discover, connect, subscribe, and communicate through a structured interaction model.
               </p>
             </div>
 
             <div className="flex flex-col gap-[12px]">
-              <h3 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+              <h3 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Core Experience
               </h3>
-              <ul className="list-disc list-outside pl-6 flex flex-col gap-1 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[791px]">
+              <ul className="list-disc list-outside pl-5 sm:pl-6 flex flex-col gap-2 xl:gap-1 font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[791px]">
                 <li>Discover verified creators based on preferences.</li>
                 <li>Request Access instead of sending unrestricted messages.</li>
                 <li>Subscribe to unlock meaningful conversations.</li>
@@ -612,22 +706,30 @@ export function InfluCrushPage() {
           {/* ───────────────── 17. HIGH-FIDELITY DESIGN (Frame 103, 382:96) ───────────────── */}
           <section
             data-section="18_hifi_screens" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex flex-col gap-[20px] items-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex flex-col gap-[18px] xl:gap-[20px] items-start"
             aria-label="High-Fidelity Design"
           >
-            <div className="w-full flex flex-col gap-[15px] items-start">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full flex flex-col gap-[12px] xl:gap-[15px] items-start">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 High-Fidelity Design
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[1116px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[1116px]">
                 The interface uses a premium dark theme, bold visual hierarchy, and minimal interactions to create an immersive experience while keeping the focus on profiles and conversations.
               </p>
             </div>
 
-            <div className="w-full flex justify-center py-4 overflow-x-auto xl:overflow-x-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-              <div className="min-w-[933px] w-[933px] flex flex-col gap-[46.6px] items-center">
+            {/* Mobile Swipe Cue */}
+            <div className="xl:hidden w-full flex justify-start">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f1e5f3] text-[#720287] font-['Almarena_Neue',sans-serif] text-[12px] font-medium">
+                <span>Swipe 11 Hi-Fi screens</span>
+                <span className="animate-swipe-cue inline-block">→</span>
+              </span>
+            </div>
+
+            <div className="w-full flex justify-start xl:justify-center py-3 overflow-x-auto xl:overflow-x-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              <div className="min-w-[933px] w-[933px] flex flex-col gap-[36px] xl:gap-[46.6px] items-start xl:items-center">
                 {/* Row 1: 6 iPhone Screens */}
-                <div className="flex gap-[19.9px] items-center justify-center w-full">
+                <div className="flex gap-[19.9px] items-center justify-start xl:justify-center w-full">
                   {[
                     { img: imgLoginScreen1, alt: "Login Screen 1" },
                     { img: imgCelebLogin3, alt: "Celeb login 3" },
@@ -652,7 +754,7 @@ export function InfluCrushPage() {
                 </div>
 
                 {/* Row 2: 5 iPhone Screens */}
-                <div className="flex gap-[20.6px] items-center justify-center">
+                <div className="flex gap-[20.6px] items-center justify-start xl:justify-center">
                   {[
                     { img: imgCFaceVerify1, alt: "C face Verify 1" },
                     { img: imgCFaceVerify21, alt: "C face verify 2 1" },
@@ -681,14 +783,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 18. DESIGN SYSTEM (Frame 104, 397:57) ───────────────── */}
           <section
             data-section="19_design_system" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex flex-col gap-[20px] items-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex flex-col gap-[18px] xl:gap-[20px] items-start"
             aria-label="Design System"
           >
-            <div className="w-full flex flex-col gap-[15px] items-start">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full flex flex-col gap-[12px] xl:gap-[15px] items-start">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Design System
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black max-w-[1116px]">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black max-w-[1116px]">
                 A scalable design system was created using reusable components, consistent spacing, typography, and color tokens to ensure visual consistency and efficient handoff.
               </p>
             </div>
@@ -708,14 +810,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 19. ACCESSIBILITY (Frame 105, 405:54) ───────────────── */}
           <section
             data-section="20_accessibility" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-start"
             aria-label="Accessibility"
           >
-            <div className="w-full max-w-[588px] flex flex-col gap-[15px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[588px] flex flex-col gap-[14px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Accessibility
               </h2>
-              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
+              <p className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black">
                 Accessibility considerations included sufficient color contrast, readable typography, clear interaction states, and touch-friendly components to improve usability across devices.
               </p>
             </div>
@@ -724,14 +826,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 20. BUSINESS IMPACT (Frame 106, 405:68) ───────────────── */}
           <section
             data-section="21_business_impact" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-end"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-end"
             aria-label="Business Impact"
           >
-            <div className="w-full max-w-[602px] flex flex-col gap-[15px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[602px] flex flex-col gap-[14px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Business Impact
               </h2>
-              <div className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black">
+              <div className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black/85 xl:text-black">
                 <p className="font-semibold text-black mb-1">Expected Outcomes</p>
                 <p className="mb-0">• Higher quality interactions</p>
                 <p className="mb-0">• Better creator control</p>
@@ -744,14 +846,14 @@ export function InfluCrushPage() {
           {/* ───────────────── 21. REFLECTION (Frame 107, 405:76) ───────────────── */}
           <section
             data-section="22_reflection" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[30px] xl:py-[47px] flex justify-start"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[24px] xl:py-[47px] flex justify-start"
             aria-label="Reflection"
           >
-            <div className="w-full max-w-[588px] flex flex-col gap-[15px]">
-              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[26px] sm:text-[30px] leading-[48px] tracking-[-0.96px] text-[#111]">
+            <div className="w-full max-w-[588px] flex flex-col gap-[14px]">
+              <h2 className="font-['Almarena_Neue',sans-serif] font-medium text-[25px] sm:text-[30px] leading-[1.22] xl:leading-[48px] tracking-[-0.6px] xl:tracking-[-0.96px] text-[#111]">
                 Reflection
               </h2>
-              <div className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[25px] text-black flex flex-col gap-4">
+              <div className="font-['Almarena_Neue',sans-serif] font-normal text-[15px] sm:text-[16px] leading-[24px] sm:leading-[25px] text-black/85 xl:text-black flex flex-col gap-3.5 xl:gap-4">
                 <p>
                   Designing InfluCrush highlighted the challenge of balancing monetization with authentic connection.
                 </p>
@@ -768,7 +870,7 @@ export function InfluCrushPage() {
           {/* ───────────────── NEXT CASE STUDY SECTION (Pointing to Cirqell) ───────────────── */}
           <section
             data-section="next_case_study" data-reveal
-            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[60px] xl:py-[80px]"
+            className="w-full max-w-[1440px] px-5 sm:px-10 xl:px-[81px] py-[40px] xl:py-[80px]"
             aria-label="Next Case Study"
           >
             <div className="w-full flex flex-col gap-[20px]">
@@ -781,14 +883,14 @@ export function InfluCrushPage() {
 
               <Link
                 href="/work/cirqell"
-                className="group relative w-full rounded-[24px] sm:rounded-[32px] overflow-hidden bg-gradient-to-br from-[#00173d] via-[#002f82] to-[#019595] p-8 sm:p-12 xl:p-16 flex flex-col justify-between min-h-[320px] sm:min-h-[380px] transition-all duration-500 hover:shadow-2xl hover:scale-[1.01]"
+                className="group relative w-full rounded-[24px] sm:rounded-[32px] overflow-hidden bg-gradient-to-br from-[#00173d] via-[#002f82] to-[#019595] p-6 sm:p-10 xl:p-16 flex flex-col justify-between min-h-[250px] sm:min-h-[340px] xl:min-h-[380px] transition-all duration-500 hover:shadow-2xl hover:scale-[1.01] active:scale-[0.985]"
               >
                 {/* Ambient Decorative Glow */}
                 <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/10 rounded-full blur-[80px] pointer-events-none group-hover:scale-125 transition-transform duration-700" />
 
                 {/* Ghost Brand Watermark */}
-                <div className="absolute -bottom-8 -right-8 pointer-events-none select-none opacity-10">
-                  <span className="font-['Almarena_Neue',sans-serif] font-extrabold text-[120px] sm:text-[180px] xl:text-[220px] leading-none text-white tracking-[20px]">
+                <div className="absolute -bottom-3 -right-3 sm:-bottom-8 sm:-right-8 pointer-events-none select-none opacity-10">
+                  <span className="font-['Almarena_Neue',sans-serif] font-extrabold text-[72px] sm:text-[160px] xl:text-[220px] leading-none text-white tracking-[10px] sm:tracking-[20px]">
                     CIRQELL
                   </span>
                 </div>
