@@ -769,12 +769,24 @@ export function DesktopHero() {
           </div>
         </div>
 
-        {/* Pink Collaborator Unit: Product Designer Badge */}
+        {/* Pink Collaborator Unit: Product Designer Badge + Arrow (Outside Bottom-Left Corner) */}
         <div
           ref={pinkUnitRef}
           className="collaborator-unit absolute left-[693.80px] top-[227.00px] w-[235.20px] h-[102.81px] pointer-events-none z-20"
           data-node-id="140:720"
         >
+          {/* Collaborator Cursor 1 (Arrow) - Outside Bottom-Left Corner */}
+          <div
+            ref={pinkCursorRef}
+            className="absolute left-0 top-[51.95px] w-[49.81px] h-[50.86px] rotate-[-105.11deg] pointer-events-none z-20 origin-center"
+            data-node-id="140:721"
+          >
+            <img
+              src="/assets/vector.svg"
+              alt="Pointer arrow"
+              className="w-full h-full block"
+            />
+          </div>
           {/* Badge */}
           <div
             ref={pinkBadgeRef}
@@ -820,6 +832,18 @@ export function DesktopHero() {
                 caretColor="bg-white"
               />
             </span>
+          </div>
+          {/* Collaborator Cursor 2 (Arrow) - Outside Top-Right Corner */}
+          <div
+            ref={purpleCursorRef}
+            className="absolute left-[171.57px] top-0 w-[49.81px] h-[50.86px] rotate-[18deg] pointer-events-none z-20 origin-center"
+            data-node-id="140:727"
+          >
+            <img
+              src="/assets/vector1.svg"
+              alt="Pointer arrow"
+              className="w-full h-full block"
+            />
           </div>
         </div>
 
@@ -1135,6 +1159,18 @@ export function MobileHero() {
                 />
               </span>
             </div>
+            {/* Pink arrow indicator safely tucked outside bottom-left corner */}
+            <div
+              ref={pinkCursorRef}
+              data-node-id="mobile-pink-cursor"
+              className="absolute -left-3.5 -bottom-3 w-[24px] h-[22px] sm:w-[28px] sm:h-[26px] rotate-[-105.11deg] pointer-events-none z-20 origin-center"
+            >
+              <img
+                src="/assets/vector.svg"
+                alt="Pointer arrow"
+                className="w-full h-full block"
+              />
+            </div>
           </div>
 
           {/* Purple Unit: UI/UX Designer Badge */}
@@ -1151,6 +1187,18 @@ export function MobileHero() {
                   caretColor="bg-white"
                 />
               </span>
+            </div>
+            {/* Purple arrow indicator safely tucked outside top-right corner */}
+            <div
+              ref={purpleCursorRef}
+              data-node-id="mobile-purple-cursor"
+              className="absolute -right-3 -top-2.5 w-[23px] h-[24px] sm:w-[26px] sm:h-[27px] rotate-[18deg] pointer-events-none z-20 origin-center"
+            >
+              <img
+                src="/assets/vector1.svg"
+                alt="Pointer arrow"
+                className="w-full h-full block"
+              />
             </div>
           </div>
         </div>
