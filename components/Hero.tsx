@@ -380,7 +380,7 @@ function useHeroInteractions() {
           bioCount: TEXT_C.length,
           bioCaret: false,
         });
-        setRoamingState({ pink: false, purple: false });
+        setRoamingState({ pink: true, purple: true });
         return;
       }
 
@@ -412,7 +412,7 @@ function useHeroInteractions() {
           bioCount: TEXT_C.length,
           bioCaret: false,
         });
-        setRoamingState({ pink: false, purple: false });
+        setRoamingState({ pink: true, purple: true });
         return;
       }
 
@@ -435,6 +435,7 @@ function useHeroInteractions() {
       if (isCancelled) return;
       startTransition(() => {
         setTypingState((s) => ({ ...s, badge1Caret: false }));
+        setRoamingState((s) => ({ ...s, pink: true }));
       });
 
       // Quick transition between A and B
@@ -456,6 +457,7 @@ function useHeroInteractions() {
       if (isCancelled) return;
       startTransition(() => {
         setTypingState((s) => ({ ...s, badge2Caret: false }));
+        setRoamingState((s) => ({ ...s, purple: true }));
       });
 
       // Quick transition between B and C
@@ -575,7 +577,7 @@ export function DesktopHero() {
         lastTimestamp = timestamp;
 
       // --- Pink Collaborator Unit: Soft Drift & Arc Travel along Left Side ---
-      if (pinkUnitRef.current && pinkCursorRef.current) {
+      if (pinkUnitRef.current) {
         if (roamingState.pink && pinkStart === null) pinkStart = t;
         const dt = roamingState.pink && pinkStart !== null ? Math.max(0, t - pinkStart) : 0;
         const easeIn = roamingState.pink ? clamp(dt / 1.2, 0, 1) : 0;
@@ -591,25 +593,28 @@ export function DesktopHero() {
         const dyWander = 6.0 * Math.cos(w1 * dt * 0.9) + 2.0 * Math.sin(2 * w1 * dt);
         let dy = (dyBase + dyWander) * easeIn;
 
-        // Subtle micro-wobble
-        const wOrbit1 = (2 * Math.PI) / 3.8;
-        const ox = (arcPink.dx + 0.8 * Math.cos(wOrbit1 * dt)) * easeIn;
-        const oy = (arcPink.dy + 0.6 * Math.sin(wOrbit1 * dt)) * easeIn;
-
-        // Tail always faces badge, tip points outward along normal d
-        const nearP = getNearestPointOnRoundedRect(arcPink.x, arcPink.y, 192.29, 63.38, 7.2);
-        const outAngleP = (Math.atan2(nearP.ny, nearP.nx) * 180) / Math.PI;
-        // Native vector.svg tail-to-tip angle is -128.16deg. At rest s=0, blends seamlessly from -105.11deg
-        const blendP = Math.max(0, 1 - pinkS / 0.15);
-        const targetAngleP = (outAngleP - (-128.16)) - 13.20 * blendP;
-        currentPinkAngle = lerpAngle(currentPinkAngle, targetAngleP, 0.12);
-
         pinkUnitRef.current.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
-        pinkCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPinkAngle.toFixed(2)}deg)`;
+
+        if (pinkCursorRef.current) {
+          // Subtle micro-wobble
+          const wOrbit1 = (2 * Math.PI) / 3.8;
+          const ox = (arcPink.dx + 0.8 * Math.cos(wOrbit1 * dt)) * easeIn;
+          const oy = (arcPink.dy + 0.6 * Math.sin(wOrbit1 * dt)) * easeIn;
+
+          // Tail always faces badge, tip points outward along normal d
+          const nearP = getNearestPointOnRoundedRect(arcPink.x, arcPink.y, 192.29, 63.38, 7.2);
+          const outAngleP = (Math.atan2(nearP.ny, nearP.nx) * 180) / Math.PI;
+          // Native vector.svg tail-to-tip angle is -128.16deg. At rest s=0, blends seamlessly from -105.11deg
+          const blendP = Math.max(0, 1 - pinkS / 0.15);
+          const targetAngleP = (outAngleP - (-128.16)) - 13.20 * blendP;
+          currentPinkAngle = lerpAngle(currentPinkAngle, targetAngleP, 0.12);
+
+          pinkCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPinkAngle.toFixed(2)}deg)`;
+        }
       }
 
       // --- Purple Collaborator Unit: Soft Drift & Arc Travel along Right Side ---
-      if (purpleUnitRef.current && purpleCursorRef.current) {
+      if (purpleUnitRef.current) {
         if (roamingState.purple && purpleStart === null) purpleStart = t;
         const dt = roamingState.purple && purpleStart !== null ? Math.max(0, t - purpleStart) : 0;
         const easeIn = roamingState.purple ? clamp(dt / 1.2, 0, 1) : 0;
@@ -623,21 +628,24 @@ export function DesktopHero() {
         let dx = (-58.0 - 30.0 * Math.sin(w2 * dt) + 2.0 * Math.cos(2 * w2 * dt)) * easeIn;
         let dy = (5.0 + 20.0 * Math.cos(w2 * dt * 0.85) + 3.0 * Math.sin(2 * w2 * dt)) * easeIn;
 
-        // Subtle micro-wobble
-        const wOrbit2 = (2 * Math.PI) / 3.5;
-        const ox = (arcPurple.dx - 0.8 * Math.cos(wOrbit2 * dt)) * easeIn;
-        const oy = (arcPurple.dy + 0.6 * Math.sin(wOrbit2 * dt)) * easeIn;
-
-        // Tail always faces badge, tip points outward along normal d
-        const nearU = getNearestPointOnRoundedRect(arcPurple.x, arcPurple.y, 182.47, 59.01, 9.08);
-        const outAngleU = (Math.atan2(nearU.ny, nearU.nx) * 180) / Math.PI;
-        // Native vector1.svg tail-to-tip angle is -46.76deg. Smooth transition from resting angle at s=0
-        const blendU = Math.max(0, 1 - purpleS / 0.15);
-        const targetAngleU = (outAngleU - (-46.76)) + 12.88 * blendU;
-        currentPurpleAngle = lerpAngle(currentPurpleAngle, targetAngleU, 0.12);
-
         purpleUnitRef.current.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
-        purpleCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPurpleAngle.toFixed(2)}deg)`;
+
+        if (purpleCursorRef.current) {
+          // Subtle micro-wobble
+          const wOrbit2 = (2 * Math.PI) / 3.5;
+          const ox = (arcPurple.dx - 0.8 * Math.cos(wOrbit2 * dt)) * easeIn;
+          const oy = (arcPurple.dy + 0.6 * Math.sin(wOrbit2 * dt)) * easeIn;
+
+          // Tail always faces badge, tip points outward along normal d
+          const nearU = getNearestPointOnRoundedRect(arcPurple.x, arcPurple.y, 182.47, 59.01, 9.08);
+          const outAngleU = (Math.atan2(nearU.ny, nearU.nx) * 180) / Math.PI;
+          // Native vector1.svg tail-to-tip angle is -46.76deg. Smooth transition from resting angle at s=0
+          const blendU = Math.max(0, 1 - purpleS / 0.15);
+          const targetAngleU = (outAngleU - (-46.76)) + 12.88 * blendU;
+          currentPurpleAngle = lerpAngle(currentPurpleAngle, targetAngleU, 0.12);
+
+          purpleCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPurpleAngle.toFixed(2)}deg)`;
+        }
       }
 
       // --- Runtime Distance & Clearance Measurement ---
@@ -1022,7 +1030,7 @@ export function MobileHero() {
       const scale = isTablet ? 0.35 : 0.15;
 
       // Pink Unit
-      if (roamingState.pink && pinkUnitRef.current && pinkCursorRef.current) {
+      if (roamingState.pink && pinkUnitRef.current) {
         if (pinkStart === null) pinkStart = t;
         const dt = Math.max(0, t - pinkStart);
         const easeIn = clamp(dt / 1.2, 0, 1);
@@ -1034,23 +1042,26 @@ export function MobileHero() {
         const dx = (12.0 * Math.sin(w1 * dt) + 2.0 * Math.cos(2 * w1 * dt)) * scale * easeIn;
         const dy = (6.0 * Math.cos(w1 * dt * 0.9) + 2.0 * Math.sin(2 * w1 * dt)) * scale * easeIn;
 
-        const wOrbit1 = (2 * Math.PI) / 3.8;
-        const ox = (arcPink.dx * scale + 0.5 * Math.cos(wOrbit1 * dt)) * easeIn;
-        const oy = (arcPink.dy * scale + 0.4 * Math.sin(wOrbit1 * dt)) * easeIn;
-
-        // Tail always faces badge, tip points outward along normal d
-        const nearP = getNearestPointOnRoundedRect(arcPink.x, arcPink.y, 192.29, 63.38, 7.2);
-        const outAngleP = (Math.atan2(nearP.ny, nearP.nx) * 180) / Math.PI;
-        const blendP = Math.max(0, 1 - pinkS / 0.15);
-        const targetAngleP = (outAngleP - (-128.16)) - 13.20 * blendP;
-        currentPinkAngle = lerpAngle(currentPinkAngle, targetAngleP, 0.12);
-
         pinkUnitRef.current.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
-        pinkCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPinkAngle.toFixed(2)}deg)`;
+
+        if (pinkCursorRef.current) {
+          const wOrbit1 = (2 * Math.PI) / 3.8;
+          const ox = (arcPink.dx * scale + 0.5 * Math.cos(wOrbit1 * dt)) * easeIn;
+          const oy = (arcPink.dy * scale + 0.4 * Math.sin(wOrbit1 * dt)) * easeIn;
+
+          // Tail always faces badge, tip points outward along normal d
+          const nearP = getNearestPointOnRoundedRect(arcPink.x, arcPink.y, 192.29, 63.38, 7.2);
+          const outAngleP = (Math.atan2(nearP.ny, nearP.nx) * 180) / Math.PI;
+          const blendP = Math.max(0, 1 - pinkS / 0.15);
+          const targetAngleP = (outAngleP - (-128.16)) - 13.20 * blendP;
+          currentPinkAngle = lerpAngle(currentPinkAngle, targetAngleP, 0.12);
+
+          pinkCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPinkAngle.toFixed(2)}deg)`;
+        }
       }
 
       // Purple Unit
-      if (roamingState.purple && purpleUnitRef.current && purpleCursorRef.current) {
+      if (roamingState.purple && purpleUnitRef.current) {
         if (purpleStart === null) purpleStart = t;
         const dt = Math.max(0, t - purpleStart);
         const easeIn = clamp(dt / 1.2, 0, 1);
@@ -1062,19 +1073,22 @@ export function MobileHero() {
         const dx = (-12.0 * Math.sin(w2 * dt) + 2.0 * Math.cos(2 * w2 * dt)) * scale * easeIn;
         const dy = (6.0 * Math.cos(w2 * dt * 0.85) + 2.0 * Math.sin(2 * w2 * dt)) * scale * easeIn;
 
-        const wOrbit2 = (2 * Math.PI) / 3.5;
-        const ox = (arcPurple.dx * scale - 0.5 * Math.cos(wOrbit2 * dt)) * easeIn;
-        const oy = (arcPurple.dy * scale + 0.4 * Math.sin(wOrbit2 * dt)) * easeIn;
-
-        // Tail always faces badge, tip points outward along normal d
-        const nearU = getNearestPointOnRoundedRect(arcPurple.x, arcPurple.y, 182.47, 59.01, 9.08);
-        const outAngleU = (Math.atan2(nearU.ny, nearU.nx) * 180) / Math.PI;
-        const blendU = Math.max(0, 1 - purpleS / 0.15);
-        const targetAngleU = (outAngleU - (-46.76)) + 12.88 * blendU;
-        currentPurpleAngle = lerpAngle(currentPurpleAngle, targetAngleU, 0.12);
-
         purpleUnitRef.current.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
-        purpleCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPurpleAngle.toFixed(2)}deg)`;
+
+        if (purpleCursorRef.current) {
+          const wOrbit2 = (2 * Math.PI) / 3.5;
+          const ox = (arcPurple.dx * scale - 0.5 * Math.cos(wOrbit2 * dt)) * easeIn;
+          const oy = (arcPurple.dy * scale + 0.4 * Math.sin(wOrbit2 * dt)) * easeIn;
+
+          // Tail always faces badge, tip points outward along normal d
+          const nearU = getNearestPointOnRoundedRect(arcPurple.x, arcPurple.y, 182.47, 59.01, 9.08);
+          const outAngleU = (Math.atan2(nearU.ny, nearU.nx) * 180) / Math.PI;
+          const blendU = Math.max(0, 1 - purpleS / 0.15);
+          const targetAngleU = (outAngleU - (-46.76)) + 12.88 * blendU;
+          currentPurpleAngle = lerpAngle(currentPurpleAngle, targetAngleU, 0.12);
+
+          purpleCursorRef.current.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) rotate(${currentPurpleAngle.toFixed(2)}deg)`;
+        }
       }
 
       animationFrameId = requestAnimationFrame(loop);
