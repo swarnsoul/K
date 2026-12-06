@@ -473,19 +473,8 @@ export function DesktopProcess() {
     >
       {/* Sticky panel pinned to viewport during scroll */}
       <div
-        className="sticky top-0 h-screen w-full overflow-hidden bg-white flex items-center justify-center select-none"
+        className="sticky top-0 h-screen w-full overflow-hidden bg-transparent flex items-center justify-center select-none"
       >
-        {/* Dotted background matching design */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, #c8bfe7 1.5px, transparent 1.5px)",
-            backgroundSize: "28px 28px",
-            opacity: 0.45,
-            zIndex: 0,
-          }}
-        />
-
         {/* Scaled 1440 × 842 Figma Frame (node 649:1371) */}
         <div
           style={{
@@ -898,10 +887,10 @@ export function MobileProcess() {
     <section
       ref={outerRef}
       id="process"
-      className="relative w-full bg-white min-h-[145vh] select-none"
+      className="relative w-full bg-transparent min-h-[145vh] select-none"
     >
       {/* Sticky mobile showcase matching desktop scroll transitions */}
-      <div className="sticky top-[62px] w-full bg-white pt-5 pb-6 px-6 flex flex-col items-center overflow-x-clip">
+      <div className="sticky top-[62px] w-full bg-transparent pt-5 pb-6 px-6 flex flex-col items-center overflow-x-clip">
         <div className="relative z-10 w-full max-w-[390px] sm:max-w-[460px] flex flex-col gap-3.5 sm:gap-4">
           {/* 1. Typewriter Quote Headline matching Figma Mobile 4-line wrap & color split */}
           <TypewriterHeading
