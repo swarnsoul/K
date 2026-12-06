@@ -464,8 +464,6 @@ export default function StickyUnfold({
               strokeWidth="3.5"
               strokeLinecap="round"
             />
-            {/* Droplet dot */}
-            <circle cx="128" cy="50" r="3.5" fill="#dad1ff" />
           </g>
         </svg>
       </div>

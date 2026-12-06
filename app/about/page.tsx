@@ -580,9 +580,6 @@ export default function AboutPage() {
             <PortraitInteractive
               className="w-[260px] sm:w-[310px] aspect-square rotate-[-4deg]"
             />
-            <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-xs border border-black/10 text-[11.5px] font-['Almarena_Neue',sans-serif] text-[#4a3f7a] shadow-xs">
-              ✨ Tap photo to switch expression
-            </span>
           </div>
 
           <div className="relative w-full max-w-[330px] bg-[#90caf9] px-5 py-4 rounded-[6px] shadow-[2px_4px_14px_rgba(0,0,0,0.14)] rotate-[-1.5deg]" data-cursor-key="about-intro-note">

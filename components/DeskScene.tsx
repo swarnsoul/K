@@ -138,9 +138,6 @@ export default function DeskScene({
           <p className="font-['Architects_Daughter'] text-[20px] leading-[1.45] text-[#ee3f64] max-w-[340px]">
             A little bit of code, a lot of creativity, and countless dreams. Thanks for reading my story.
           </p>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-black/[0.08] shadow-2xs text-[11.5px] font-['Almarena_Neue',sans-serif] text-[#4a3f7a]">
-            💡 Tap the diary or lamp on the desk
-          </span>
         </div>
       )}
 

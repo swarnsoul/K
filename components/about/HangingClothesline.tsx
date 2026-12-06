@@ -523,12 +523,6 @@ export function MobileHangingClothesline({
 
   return (
     <div className="w-full flex flex-col items-center" data-cursor-key={cursorKey}>
-      {/* Clear Swipe & Tap Hint Pill */}
-      <div className="flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-white/75 border border-black/[0.08] shadow-2xs text-[11.5px] font-['Almarena_Neue',sans-serif] text-[#4a3f7a]">
-        <span>Tap any photo · Swipe line</span>
-        <span className="animate-swipe-cue inline-block">→</span>
-      </div>
-
       <div className="w-full select-none overflow-x-auto pb-5 px-0 snap-x snap-proximity [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <div className="relative h-[300px]" style={{ minWidth: `${containerMinW}px` }}>
           {/* Full-width curved rope spanning edge to edge */}
