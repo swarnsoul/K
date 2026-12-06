@@ -128,7 +128,7 @@ export default function DeskScene({
       {showClosingQuote && (
         <div
           data-reveal
-          className="sm:hidden w-full px-5 pt-6 pb-3 flex flex-col items-center text-center gap-3"
+          className="sm:hidden relative z-10 w-full px-5 pt-2 pb-0 flex flex-col items-center text-center gap-2"
         >
           <div className="flex items-center justify-center gap-2">
             <img src="/assets/about/heart-large.svg" alt="" className="w-7 h-7 rotate-[-12deg]" />
@@ -142,7 +142,9 @@ export default function DeskScene({
       )}
 
       <footer
-        className="relative w-full overflow-hidden select-none bg-transparent"
+        className={`relative w-full overflow-hidden select-none bg-transparent ${
+          showClosingQuote ? "-mt-[12vw] sm:mt-0" : ""
+        }`}
         style={{
           aspectRatio: "1440 / 990",
           containerType: "inline-size",

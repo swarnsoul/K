@@ -523,8 +523,8 @@ export function MobileHangingClothesline({
 
   return (
     <div className="w-full flex flex-col items-center" data-cursor-key={cursorKey}>
-      <div className="w-full select-none overflow-x-auto pb-5 px-0 snap-x snap-proximity [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        <div className="relative h-[300px]" style={{ minWidth: `${containerMinW}px` }}>
+      <div className="w-full select-none overflow-x-auto pb-1 px-0 snap-x snap-proximity [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="relative h-[242px]" style={{ minWidth: `${containerMinW}px` }}>
           {/* Full-width curved rope spanning edge to edge */}
           <div className="absolute left-0 top-[20px] w-full pointer-events-none">
             <svg viewBox={`0 0 ${containerMinW} 40`} preserveAspectRatio="none" className="w-full h-[26px]">

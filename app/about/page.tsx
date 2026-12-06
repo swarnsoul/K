@@ -759,7 +759,7 @@ export default function AboutPage() {
         </div>
 
         {/* Travel Collages (Mobile Hanging Clothesline) */}
-        <div data-reveal className="w-full pt-8 pb-4 flex flex-col items-center" data-cursor-key="about-travel">
+        <div data-reveal className="w-full pt-4 pb-2 flex flex-col items-center" data-cursor-key="about-travel">
           <div className="flex items-center justify-center gap-3 px-4 mb-2">
             <h2 className="font-['Architects_Daughter'] text-[28px] sm:text-[32px] text-black text-center">Travelling all around</h2>
             <div className="w-[56px] h-[42px] -scale-y-100 rotate-[-10deg] pointer-events-none shrink-0">
@@ -774,7 +774,7 @@ export default function AboutPage() {
         </div>
 
         {/* Contemporary Artist (Mobile Hanging Clothesline) */}
-        <div data-reveal className="w-full pt-4 pb-8 flex flex-col items-center" data-cursor-key="about-art">
+        <div data-reveal className="w-full pt-2 pb-1 flex flex-col items-center" data-cursor-key="about-art">
           <div className="flex items-center justify-center gap-3 px-4 mb-2">
             <h2 className="font-['Architects_Daughter'] text-[28px] sm:text-[32px] text-black text-center">Contemporary Artist</h2>
             <div className="w-[56px] h-[42px] -scale-y-100 rotate-[-10deg] pointer-events-none shrink-0">
