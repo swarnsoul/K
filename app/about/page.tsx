@@ -591,7 +591,7 @@ export default function AboutPage() {
 
           {/* Intro Arrow pointing smoothly into the timeline */}
           <div className="w-[64px] h-[58px] mt-3 -mb-2 pointer-events-none animate-gentle-float">
-            <img src="/assets/about/arrow-intro.svg" alt="" className="w-full h-full object-contain" />
+            <img src="/assets/about/arrow-intro.svg" alt="" className="w-full h-full object-contain -scale-y-100" />
           </div>
         </div>
 
