@@ -126,7 +126,7 @@ export default function AboutPage() {
                       </p>
                     </div>
                     <div className="shrink-0 flex items-center justify-center" data-figma-id="233:701" data-unfold-photo>
-                      <div className="rotate-[-89.8deg]">
+                      <div className="rotate-[-90deg]">
                         <div className="border border-solid border-white h-[106.406px] w-[80.994px] rounded-[10px] shadow-[0px_4.277px_4.277px_0px_rgba(0,0,0,0.25)] relative overflow-hidden" data-figma-id="233:702" data-name="image 34">
                           <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[10px]">
                             <img src="/assets/about/card-1.png" alt="IIT dream" className="absolute h-[135.54%] left-[-0.08%] max-w-none top-[-22.87%] w-[100.16%]" />
@@ -597,12 +597,6 @@ export default function AboutPage() {
 
         {/* 9 Cards Editorial Scrapbook Timeline */}
         <div className="relative w-full max-w-[540px] mx-auto px-4 py-8 flex flex-col items-center gap-10">
-          {/* Subtle vertical dashed timeline spine */}
-          <div
-            className="absolute top-6 bottom-6 left-1/2 -translate-x-1/2 w-0 border-l-2 border-dashed border-[#8364fc]/25 pointer-events-none"
-            aria-hidden="true"
-          />
-
           {/* Card 1 */}
           <div className="relative z-10 w-full max-w-[460px]" data-cursor-key="about-card-1">
             <StickyUnfold side="right" tiltVariation={-2}>
@@ -612,8 +606,10 @@ export default function AboutPage() {
                   <p className="font-['Architects_Daughter'] text-[#3d2b0e] text-[15.5px] sm:text-[18px] leading-[1.48] text-left flex-1" data-unfold-text>
                     I always dreamed of becoming an engineer from <span className="text-[#da156a]">IIT.</span>
                   </p>
-                  <div className="w-[92px] h-[96px] sm:w-[110px] sm:h-[112px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0 rotate-[3deg]" data-unfold-photo>
-                    <img src="/assets/about/card-1.png" alt="IIT dream" className="w-full h-full object-cover" />
+                  <div className="relative w-[108px] h-[84px] sm:w-[124px] sm:h-[96px] rounded-[10px] border-2 border-white shadow-md overflow-hidden shrink-0" data-unfold-photo>
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90 w-[84px] h-[108px] sm:w-[96px] sm:h-[124px]">
+                      <img src="/assets/about/card-1.png" alt="IIT dream" className="w-full h-full object-cover block" />
+                    </div>
                   </div>
                 </div>
               </div>
