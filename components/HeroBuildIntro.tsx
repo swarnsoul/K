@@ -189,6 +189,12 @@ export default function HeroBuildIntro() {
       return;
     }
 
+    // Skip fullscreen build intro when deep-linking to a section (e.g. /#contact)
+    if (window.location.hash && window.location.hash.length > 1) {
+      finish();
+      return;
+    }
+
     // Reset signal so hero intro plays on every refresh / home navigation
     resetHeroBuildSignal();
 
