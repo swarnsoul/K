@@ -245,9 +245,11 @@ export default function HeroBuildIntro() {
       window.addEventListener("touchmove", handleScroll, { passive: true });
       window.addEventListener("scroll", handleScroll, { passive: true });
 
+const HERO_INTRO_SPEED = 1.8;
+
       const safetyTimer = setTimeout(() => {
         finish();
-      }, 15000);
+      }, 9000);
 
       startTimeRef.current = performance.now();
 
@@ -259,7 +261,7 @@ export default function HeroBuildIntro() {
 
       const loop = (now: number) => {
         if (isFinishedRef.current) return;
-        const currentSec = (now - (startTimeRef.current || now)) / 1000;
+        const currentSec = ((now - (startTimeRef.current || now)) / 1000) * HERO_INTRO_SPEED;
         setElapsed(currentSec);
 
         if (typeof window !== "undefined") {
@@ -282,14 +284,14 @@ export default function HeroBuildIntro() {
               { key: "prod", text: "Product Designer", tStart: 1.4, tDur: 0.55 },
               { key: "stampCity", text: "Jaipur, Rajasthan", tStart: 2.1, tDur: 0.55 },
               { key: "uiux", text: "UI/UX Designer", tStart: 2.7, tDur: 0.5 },
-              { key: "tagline", text: taglineFull, tStart: 3.1, tDur: 3.4 },
+              { key: "tagline", text: taglineFull, tStart: 3.1, tDur: 2.5 },
             ]
           : [
               { key: "mHead1", text: "Hey,", tStart: 1.0, tDur: 0.2 },
               { key: "mHead2", text: "I'm Kanak!", tStart: 1.3, tDur: 0.35 },
               { key: "mProd", text: "Product Designer", tStart: 2.1, tDur: 0.55 },
               { key: "mUiux", text: "UI/UX Designer", tStart: 2.7, tDur: 0.5 },
-              { key: "mBio", text: bioFullText, tStart: 3.2, tDur: 3.4 },
+              { key: "mBio", text: bioFullText, tStart: 3.2, tDur: 2.2 },
             ];
 
         typingFields.forEach(({ key, text, tStart, tDur }) => {
@@ -298,10 +300,8 @@ export default function HeroBuildIntro() {
             const currentCount = Math.floor(rawP * text.length);
             const prevCount = prevCharCountsRef.current[key] || 0;
             if (currentCount > prevCount) {
-              for (let i = prevCount; i < currentCount; i++) {
-                const char = text[i];
-                audioRef.current?.playTypingTick(char === " ");
-              }
+              const char = text[currentCount - 1];
+              audioRef.current?.playTypingTick(char === " ");
               prevCharCountsRef.current[key] = currentCount;
             }
           }
@@ -530,11 +530,11 @@ function DesktopBuildScene({
   const isUiuxColor = elapsed >= 2.6;
   const uiuxText = getTypingProgress(elapsed, 2.7, 0.5, "UI/UX Designer");
 
-  // 8. TAGLINE BOX DRAG & TYPING (Dev: starts by 2.5s, types 3.1s -> 6.5s)
+  // 8. TAGLINE BOX DRAG & TYPING (Dev: starts by 2.5s, types 3.1s -> 5.6s)
   const taglineDrag = getDragState(elapsed, 2.5, 0.6, 933.26, 521.0, 1213.74, 643.38);
   const taglineFull =
     "I design experiences that live at the edge of instinct and intention where every detail has a purpose.";
-  const taglineText = getTypingProgress(elapsed, 3.1, 3.4, taglineFull);
+  const taglineText = getTypingProgress(elapsed, 3.1, 2.5, taglineFull);
 
   // 9. PEN TOOL (Sam: drops by 3.5s)
   const showPenTool = elapsed >= 3.5;
@@ -1399,8 +1399,8 @@ function getDesktopCollaboratorCursors(
     };
   } else if (elapsed < 3.1 && state.taglineDrag) {
     dev = { x: state.taglineDrag.currentX, y: state.taglineDrag.currentY, isIBeam: false, actionText: "Draw" };
-  } else if (elapsed < 6.6) {
-    const p = (elapsed - 3.1) / 3.5;
+  } else if (elapsed < 5.6) {
+    const p = (elapsed - 3.1) / 2.5;
     dev = {
       x: 961 + (p * 220) % 220,
       y: 546 + Math.floor(p * 4) * 20,
@@ -1408,7 +1408,7 @@ function getDesktopCollaboratorCursors(
       actionText: "Type",
     };
   } else {
-    const p = Math.min(1, (elapsed - 6.6) / 0.9);
+    const p = Math.min(1, (elapsed - 5.6) / 1.4);
     dev = { x: 1100 + Math.sin(p * 3) * 15, y: 560 + Math.cos(p * 3) * 15, isIBeam: false, actionText: "" };
   }
 
@@ -1494,7 +1494,7 @@ function MobileBuildScene({
   const isBioFramed = elapsed >= 3.1;
   const bioFullText =
     "I design experiences that live at the edge of instinct and intention where every detail has a purpose.";
-  const mobileBioText = getTypingProgress(elapsed, 3.2, 3.2, bioFullText);
+  const mobileBioText = getTypingProgress(elapsed, 3.2, 2.2, bioFullText);
 
   const mobileCtaDrag = getDragState(elapsed, 4.8, 0.6, 95, 753, 295, 805);
   const isCtaFilled = elapsed >= 5.4;
