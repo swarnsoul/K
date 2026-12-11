@@ -38,6 +38,8 @@ yarn-error.log*
 /*.jpeg
 public/screenshots/
 public/*.png
+!public/favicon*.png
+!public/apple-touch-icon.png
 public/*.jpg
 public/*.jpeg
 

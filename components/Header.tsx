@@ -602,10 +602,17 @@ export function MobileHeader() {
   const isAboutActive = pathname === "/about";
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 left-0 right-0 z-50 px-3 sm:px-5 pt-2.5 pb-1.5 flex justify-center pointer-events-none overflow-visible"
-    >
+    <>
+      <div
+        className="w-full shrink-0 pointer-events-none"
+        style={{ height: "calc(68px + env(safe-area-inset-top, 0px))" }}
+        aria-hidden="true"
+      />
+      <header
+        ref={headerRef}
+        className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-5 pb-1.5 flex justify-center pointer-events-none overflow-visible"
+        style={{ paddingTop: "calc(0.625rem + env(safe-area-inset-top, 0px))" }}
+      >
       <div className="w-full max-w-[1024px] relative pointer-events-auto overflow-visible">
         {/* Floating Glassmorphic Capsule Bar */}
         <div className="w-full h-[52px] px-3.5 sm:px-5 bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-[18px] shadow-[0_6px_22px_rgba(0,0,0,0.08)] flex items-center justify-between relative overflow-visible">
@@ -792,6 +799,7 @@ export function MobileHeader() {
         </div>
       </div>
     </header>
+    </>
   );
 }
 
